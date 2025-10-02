@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/hooks/use-auth';
@@ -22,10 +22,12 @@ import { useLanguage } from '@/contexts/language-context';
 import LanguageSwitcher from '@/components/language-switcher';
 import { User } from '@/lib/types';
 import { Eye, EyeOff } from 'lucide-react';
+import { useUser } from '@/firebase';
 
 export default function LoginPage() {
   const router = useRouter();
   const { login } = useAuth();
+  const { user, isUserLoading } = useUser();
   const { toast } = useToast();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -33,20 +35,26 @@ export default function LoginPage() {
   const [isLoggingIn, setIsLoggingIn] = useState(false);
   const { dictionary } = useLanguage();
 
+  useEffect(() => {
+    if (!isUserLoading && user) {
+      router.push('/dashboard');
+    }
+  }, [user, isUserLoading, router]);
+
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoggingIn(true);
-    const success = await login(email, password);
-    if (success) {
-      router.push('/dashboard');
-    } else {
-      toast({
+    try {
+      await login(email, password);
+      // Don't push here. Let the useEffect handle it.
+    } catch (error) {
+       toast({
         variant: "destructive",
         title: dictionary.login.loginFailedTitle,
         description: dictionary.login.loginFailedDescription,
       });
+       setIsLoggingIn(false);
     }
-    setIsLoggingIn(false);
   };
   
   const handleDemoLogin = async (role: User['role']) => {
@@ -54,17 +62,16 @@ export default function LoginPage() {
     const demoEmail = role === 'ADMIN' ? 'admin@example.com' : 'user@example.com';
     const demoPassword = role === 'ADMIN' ? 'adminpassword' : 'userpassword';
     
-    const success = await login(demoEmail, demoPassword);
-    if (success) {
-      router.push('/dashboard');
-    } else {
+    try {
+      await login(demoEmail, demoPassword);
+    } catch (error) {
        toast({
         variant: "destructive",
         title: dictionary.login.demoLoginFailedTitle,
         description: dictionary.login.demoLoginFailedDescription,
       });
+      setIsLoggingIn(false);
     }
-    setIsLoggingIn(false);
   };
 
 

@@ -9,33 +9,31 @@ import {
   DocumentReference,
   SetOptions,
 } from 'firebase/firestore';
+import {
+  Auth,
+  signInAnonymously,
+  createUserWithEmailAndPassword,
+  signInWithEmailAndPassword,
+} from 'firebase/auth';
 import { errorEmitter } from '@/firebase/error-emitter';
-import {FirestorePermissionError} from '@/firebase/errors';
+import { FirestorePermissionError } from '@/firebase/errors';
 
-/**
- * Initiates a setDoc operation for a document reference.
- * Does NOT await the write operation internally.
- */
+
+// WRITES
+
 export function setDocumentNonBlocking(docRef: DocumentReference, data: any, options: SetOptions) {
   setDoc(docRef, data, options).catch(error => {
     errorEmitter.emit(
       'permission-error',
       new FirestorePermissionError({
         path: docRef.path,
-        operation: 'write', // or 'create'/'update' based on options
+        operation: 'write', 
         requestResourceData: data,
       })
     )
   })
-  // Execution continues immediately
 }
 
-
-/**
- * Initiates an addDoc operation for a collection reference.
- * Does NOT await the write operation internally.
- * Returns the Promise for the new doc ref, but typically not awaited by caller.
- */
 export function addDocumentNonBlocking(colRef: CollectionReference, data: any) {
   const promise = addDoc(colRef, data)
     .catch(error => {
@@ -51,11 +49,6 @@ export function addDocumentNonBlocking(colRef: CollectionReference, data: any) {
   return promise;
 }
 
-
-/**
- * Initiates an updateDoc operation for a document reference.
- * Does NOT await the write operation internally.
- */
 export function updateDocumentNonBlocking(docRef: DocumentReference, data: any) {
   updateDoc(docRef, data)
     .catch(error => {
@@ -70,11 +63,6 @@ export function updateDocumentNonBlocking(docRef: DocumentReference, data: any) 
     });
 }
 
-
-/**
- * Initiates a deleteDoc operation for a document reference.
- * Does NOT await the write operation internally.
- */
 export function deleteDocumentNonBlocking(docRef: DocumentReference) {
   deleteDoc(docRef)
     .catch(error => {
@@ -86,4 +74,25 @@ export function deleteDocumentNonBlocking(docRef: DocumentReference) {
         })
       )
     });
+}
+
+
+// AUTH
+
+export function initiateAnonymousSignIn(authInstance: Auth): void {
+  signInAnonymously(authInstance);
+}
+
+export function initiateEmailSignUp(authInstance: Auth, email: string, password: string): void {
+  createUserWithEmailAndPassword(authInstance, email, password);
+}
+
+export function initiateEmailSignIn(authInstance: Auth, email: string, password: string): void {
+  signInWithEmailAndPassword(authInstance, email, password).catch(error => {
+    // While onAuthStateChanged is the source of truth, we can still catch
+    // immediate errors like invalid password here to provide quick feedback.
+    console.error("Sign-in function error:", error);
+    // Optionally emit a more specific, non-permission error event
+    // errorEmitter.emit('auth-error', { message: 'Invalid email or password' });
+  });
 }

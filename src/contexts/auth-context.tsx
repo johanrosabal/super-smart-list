@@ -3,9 +3,9 @@
 import React, { createContext, useState, useEffect, useMemo, useCallback } from 'react';
 import type { User } from '@/lib/types';
 import { useFirebase, useUser } from '@/firebase';
-import { createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut } from 'firebase/auth';
-import { doc, getDoc, setDoc } from 'firebase/firestore';
-import { setDocumentNonBlocking } from '@/firebase/non-blocking-updates';
+import { signOut } from 'firebase/auth';
+import { doc } from 'firebase/firestore';
+import { setDocumentNonBlocking, initiateEmailSignUp, initiateEmailSignIn } from '@/firebase/non-blocking-firebase';
 import { useDoc } from '@/firebase/firestore/use-doc';
 
 type SignupData = {
@@ -19,7 +19,7 @@ type SignupData = {
 }
 interface AuthContextType {
   user: User | null;
-  login: (email: string, pass: string) => Promise<boolean>;
+  login: (email: string, pass: string) => Promise<void>;
   signup: (data: SignupData) => Promise<boolean>;
   logout: () => void;
   loading: boolean;
@@ -38,24 +38,27 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const { data: appUser, isLoading: isUserDocLoading } = useDoc<User>(userDocRef);
 
-  const loading = isAuthLoading || (!!firebaseUser && isUserDocLoading);
+  const loading = isAuthLoading || (!!firebaseUser && !appUser);
 
-  const login = useCallback(async (email: string, pass: string): Promise<boolean> => {
-    if (!auth) return false;
+  const login = useCallback(async (email: string, pass: string): Promise<void> => {
+    if (!auth) {
+      console.error("Auth service not available");
+      return;
+    };
     try {
-      await signInWithEmailAndPassword(auth, email, pass);
-      return true;
+      initiateEmailSignIn(auth, email, pass);
     } catch (error) {
       console.error("Firebase login failed", error);
-      return false;
     }
   }, [auth]);
 
   const signup = useCallback(async (data: SignupData): Promise<boolean> => {
     if (!auth || !firestore) return false;
     const { email, password, firstName, lastName, secondLastName, phoneNumber, birthDate } = data;
+    
     try {
-      const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+      // This part still needs to be awaited to get the user credential for doc creation
+      const userCredential = await auth.createUserWithEmailAndPassword(email, password);
       const user = userCredential.user;
 
       const userDocRef = doc(firestore, "users", user.uid);
@@ -88,13 +91,23 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   }, [auth]);
 
+  const userWithCombinedDetails = useMemo(() => {
+    if (!appUser || !firebaseUser) return null;
+    return {
+        ...appUser,
+        uid: firebaseUser.uid,
+        displayName: firebaseUser.displayName || `${appUser.firstName} ${appUser.lastName}`,
+    };
+  }, [appUser, firebaseUser])
+
+
   const value = useMemo(() => ({ 
-    user: appUser, 
+    user: userWithCombinedDetails, 
     login,
     signup,
     logout, 
     loading 
-  }), [appUser, login, signup, logout, loading]);
+  }), [userWithCombinedDetails, login, signup, logout, loading]);
 
   return (
     <AuthContext.Provider value={value}>

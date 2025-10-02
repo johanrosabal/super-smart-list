@@ -2,9 +2,9 @@
 
 import React, { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { useAuth } from '@/hooks/use-auth'; // Changed from '@/firebase'
+import { useAuth } from '@/hooks/use-auth';
 import { signOut } from 'firebase/auth';
-import { useAuth as useFirebaseAuth } from '@/firebase'; // aliased for logout
+import { useAuth as useFirebaseAuth } from '@/firebase';
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import {
@@ -44,25 +44,24 @@ export default function ProtectedLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const { user, loading: isUserLoading } = useAuth(); // Use app's auth context
-  const auth = useFirebaseAuth(); // Keep using firebase auth for signout
+  const { user, loading } = useAuth();
+  const auth = useFirebaseAuth();
   const router = useRouter();
   const pathname = usePathname();
   const { dictionary } = useLanguage();
 
   useEffect(() => {
-    if (!isUserLoading && !user) {
+    if (!loading && !user) {
       router.push('/login');
     }
-  }, [user, isUserLoading, router]);
+  }, [user, loading, router]);
   
   const handleLogout = async () => {
     await signOut(auth);
     router.push('/login');
   };
 
-
-  if (isUserLoading || !user) {
+  if (loading || !user) {
     return (
        <div id="loading-screen" className="flex h-screen w-screen items-center justify-center">
           <div className="flex flex-col items-center gap-4">
