@@ -6,10 +6,19 @@ import { useFirebase, useUser } from '@/firebase';
 import { createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut } from 'firebase/auth';
 import { doc, getDoc, setDoc } from 'firebase/firestore';
 
+type SignupData = {
+  firstName: string;
+  lastName: string;
+  secondLastName?: string;
+  phoneNumber?: string;
+  birthDate?: string;
+  email: string;
+  password;
+}
 interface AuthContextType {
   user: User | null;
   login: (email: string, pass: string) => Promise<boolean>;
-  signup: (name: string, email: string, pass: string) => Promise<boolean>;
+  signup: (data: SignupData) => Promise<boolean>;
   logout: () => void;
   loading: boolean;
 }
@@ -67,19 +76,23 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   }, [auth]);
 
-  const signup = useCallback(async (name: string, email: string, pass: string): Promise<boolean> => {
+  const signup = useCallback(async (data: SignupData): Promise<boolean> => {
     if (!auth || !firestore) return false;
+    const { email, password, firstName, lastName, secondLastName, phoneNumber, birthDate } = data;
     try {
       setLoading(true);
-      const userCredential = await createUserWithEmailAndPassword(auth, email, pass);
+      const userCredential = await createUserWithEmailAndPassword(auth, email, password);
       const user = userCredential.user;
 
       // Create user document in Firestore
       const userDocRef = doc(firestore, "users", user.uid);
-      const newUser: User = {
-        id: user.uid,
-        name,
+      const newUser: Omit<User, 'id' | 'password' | 'name' | 'displayName'> = {
         email,
+        firstName,
+        lastName,
+        secondLastName,
+        phoneNumber,
+        birthDate,
         role: 'Normal',
         avatarUrl: `https://picsum.photos/seed/${user.uid}/100/100`,
       };

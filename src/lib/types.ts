@@ -7,6 +7,11 @@ export type User = {
   password?: string;
   uid?: string;
   displayName?: string;
+  firstName: string;
+  lastName: string;
+  secondLastName?: string;
+  phoneNumber?: string;
+  birthDate?: string;
 };
 
 export type Category = {

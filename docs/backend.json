@@ -18,12 +18,35 @@
         "role": {
           "type": "string",
           "description": "Role of the user (e.g., Admin, Normal)."
+        },
+        "firstName": {
+          "type": "string",
+          "description": "User's first name."
+        },
+        "lastName": {
+          "type": "string",
+          "description": "User's last name."
+        },
+        "secondLastName": {
+          "type": "string",
+          "description": "User's second last name."
+        },
+        "phoneNumber": {
+          "type": "string",
+          "description": "User's phone number."
+        },
+        "birthDate": {
+          "type": "string",
+          "description": "User's date of birth.",
+          "format": "date"
         }
       },
       "required": [
         "id",
         "email",
-        "role"
+        "role",
+        "firstName",
+        "lastName"
       ]
     },
     "ShoppingList": {

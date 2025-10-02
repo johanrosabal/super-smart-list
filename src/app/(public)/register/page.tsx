@@ -22,7 +22,11 @@ export default function RegisterPage() {
   const router = useRouter();
   const { signup } = useAuth();
   const { toast } = useToast();
-  const [name, setName] = useState('');
+  const [firstName, setFirstName] = useState('');
+  const [lastName, setLastName] = useState('');
+  const [secondLastName, setSecondLastName] = useState('');
+  const [phoneNumber, setPhoneNumber] = useState('');
+  const [birthDate, setBirthDate] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [isRegistering, setIsRegistering] = useState(false);
@@ -30,7 +34,15 @@ export default function RegisterPage() {
   const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsRegistering(true);
-    const success = await signup(name, email, password);
+    const success = await signup({
+      firstName,
+      lastName,
+      secondLastName,
+      phoneNumber,
+      birthDate,
+      email,
+      password,
+    });
     if (success) {
       router.push('/dashboard');
     } else {
@@ -55,25 +67,71 @@ export default function RegisterPage() {
           <CardDescription>Enter your details below to create your account.</CardDescription>
         </CardHeader>
         <CardContent className="grid gap-4">
+          <div className="grid grid-cols-2 gap-4">
+            <div className="grid gap-2">
+              <Label htmlFor="firstName">Nombre</Label>
+              <Input
+                id="firstName"
+                type="text"
+                placeholder="John"
+                required
+                value={firstName}
+                onChange={(e) => setFirstName(e.target.value)}
+                disabled={isRegistering}
+              />
+            </div>
+            <div className="grid gap-2">
+              <Label htmlFor="lastName">Primer Apellido</Label>
+              <Input
+                id="lastName"
+                type="text"
+                placeholder="Doe"
+                required
+                value={lastName}
+                onChange={(e) => setLastName(e.target.value)}
+                disabled={isRegistering}
+              />
+            </div>
+          </div>
           <div className="grid gap-2">
-            <Label htmlFor="name">Name</Label>
-            <Input 
-              id="name" 
-              type="text" 
-              placeholder="Your Name" 
-              required 
-              value={name}
-              onChange={(e) => setName(e.target.value)}
+            <Label htmlFor="secondLastName">Segundo Apellido</Label>
+            <Input
+              id="secondLastName"
+              type="text"
+              placeholder="Smith"
+              value={secondLastName}
+              onChange={(e) => setSecondLastName(e.target.value)}
+              disabled={isRegistering}
+            />
+          </div>
+          <div className="grid gap-2">
+            <Label htmlFor="phoneNumber">Número de teléfono</Label>
+            <Input
+              id="phoneNumber"
+              type="tel"
+              placeholder="123-456-7890"
+              value={phoneNumber}
+              onChange={(e) => setPhoneNumber(e.target.value)}
+              disabled={isRegistering}
+            />
+          </div>
+          <div className="grid gap-2">
+            <Label htmlFor="birthDate">Fecha de nacimiento</Label>
+            <Input
+              id="birthDate"
+              type="date"
+              value={birthDate}
+              onChange={(e) => setBirthDate(e.target.value)}
               disabled={isRegistering}
             />
           </div>
           <div className="grid gap-2">
             <Label htmlFor="email">Email</Label>
-            <Input 
-              id="email" 
-              type="email" 
-              placeholder="m@example.com" 
-              required 
+            <Input
+              id="email"
+              type="email"
+              placeholder="m@example.com"
+              required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               disabled={isRegistering}
@@ -81,10 +139,10 @@ export default function RegisterPage() {
           </div>
           <div className="grid gap-2">
             <Label htmlFor="password">Password</Label>
-            <Input 
-              id="password" 
-              type="password" 
-              required 
+            <Input
+              id="password"
+              type="password"
+              required
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               disabled={isRegistering}
