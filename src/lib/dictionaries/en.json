@@ -1,3 +1,4 @@
+
 {
     "appName": "Super Smart List",
     "common": {
@@ -61,6 +62,7 @@
         "dashboard": "Dashboard",
         "myLists": "My Lists",
         "admin": "Admin",
+        "users": "Users",
         "categories": "Categories",
         "products": "Products"
     },
@@ -95,7 +97,17 @@
     },
     "admin": {
         "description": "Manage your application's data and settings.",
+        "usersDescription": "View and manage user accounts.",
         "categoriesDescription": "Add, edit, and remove item categories.",
         "productsDescription": "View and manage all products."
+    },
+    "users": {
+        "manageTitle": "Manage Users",
+        "manageDescription": "View and manage all user accounts in the system.",
+        "nameHeader": "Name",
+        "emailHeader": "Email",
+        "roleHeader": "Role",
+        "userDeletedTitle": "User Deleted",
+        "userDeletedDescription": "has been removed from the system."
     }
 }

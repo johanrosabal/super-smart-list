@@ -1,3 +1,4 @@
+
 {
     "appName": "Super Lista Inteligente",
     "common": {
@@ -61,6 +62,7 @@
         "dashboard": "Panel",
         "myLists": "Mis Listas",
         "admin": "Administración",
+        "users": "Usuarios",
         "categories": "Categorías",
         "products": "Productos"
     },
@@ -95,7 +97,17 @@
     },
     "admin": {
         "description": "Gestiona los datos y la configuración de tu aplicación.",
+        "usersDescription": "Ver y gestionar las cuentas de usuario.",
         "categoriesDescription": "Añade, edita y elimina categorías de artículos.",
         "productsDescription": "Ver y gestionar todos los productos."
+    },
+    "users": {
+        "manageTitle": "Gestionar Usuarios",
+        "manageDescription": "Ver y gestionar todas las cuentas de usuario en el sistema.",
+        "nameHeader": "Nombre",
+        "emailHeader": "Correo Electrónico",
+        "roleHeader": "Rol",
+        "userDeletedTitle": "Usuario Eliminado",
+        "userDeletedDescription": "ha sido eliminado del sistema."
     }
 }

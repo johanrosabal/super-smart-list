@@ -3,7 +3,7 @@
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { useLanguage } from "@/contexts/language-context";
-import { Package, Shapes } from "lucide-react";
+import { Package, Shapes, UserCog } from "lucide-react";
 import Link from "next/link";
 
 export default function AdminDashboardPage() {
@@ -19,6 +19,21 @@ export default function AdminDashboardPage() {
             </div>
 
             <div id="admin-quick-actions" className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+                <Link href="/admin/users" id="manage-users-link">
+                    <Card id="manage-users-card" className="hover:shadow-md transition-shadow">
+                        <CardHeader id="manage-users-card-header" className="flex flex-row items-center justify-between space-y-0 pb-2">
+                            <CardTitle id="manage-users-card-title" className="text-sm font-medium font-headline">
+                                {dictionary.layout.users}
+                            </CardTitle>
+                            <UserCog className="h-4 w-4 text-muted-foreground" />
+                        </CardHeader>
+                        <CardContent id="manage-users-card-content">
+                            <p id="manage-users-card-description" className="text-xs text-muted-foreground">
+                                {dictionary.admin?.usersDescription || "View and manage user accounts."}
+                            </p>
+                        </CardContent>
+                    </Card>
+                </Link>
                 <Link href="/admin/categories" id="manage-categories-link">
                     <Card id="manage-categories-card" className="hover:shadow-md transition-shadow">
                         <CardHeader id="manage-categories-card-header" className="flex flex-row items-center justify-between space-y-0 pb-2">

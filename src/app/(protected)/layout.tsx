@@ -31,6 +31,7 @@ import {
   Shield,
   Shapes,
   User as UserIcon,
+  UserCog,
 } from "lucide-react";
 import Link from 'next/link';
 import { Logo } from '@/components/icons';
@@ -49,10 +50,6 @@ export default function ProtectedLayout({
   const router = useRouter();
   const pathname = usePathname();
   const { dictionary } = useLanguage();
-
-  console.log("User object in layout:", user);
-  console.log("Loading state in layout:", loading);
-
 
   useEffect(() => {
     // If loading is finished and there's no user, redirect to login.
@@ -74,6 +71,7 @@ export default function ProtectedLayout({
 
   const adminLinks = [
     { href: '/admin', label: dictionary.layout.dashboard, icon: Shield, id: 'nav-admin' },
+    { href: '/admin/users', label: dictionary.layout.users, icon: UserCog, id: 'nav-admin-users' },
     { href: '/admin/categories', label: dictionary.layout.categories, icon: Shapes, id: 'nav-admin-categories' },
     { href: '/admin/products', label: dictionary.layout.products, icon: Package, id: 'nav-admin-products' },
   ];
@@ -135,11 +133,7 @@ export default function ProtectedLayout({
     );
   }
   
-  // This check now happens *after* the main loading check.
-  // If loading is done, and there's no user, we know they need to log in.
   if (!user) {
-    // router.replace('/login') is already called in useEffect.
-    // We show a loading/redirecting screen to prevent a flash of content.
     return (
        <div id="redirecting-to-login-screen" className="flex h-screen w-screen items-center justify-center">
           <div className="flex flex-col items-center gap-4">
@@ -150,10 +144,8 @@ export default function ProtectedLayout({
     );
   }
   
-  // If we have a user and they are an ADMIN but not on an admin route, redirect them.
   if (user.role === 'ADMIN' && !pathname.startsWith('/admin')) {
      router.replace('/admin');
-     // Show a redirecting screen while Next.js handles the route change.
      return (
       <div id="admin-redirecting-screen" className="flex h-screen w-full items-center justify-center">
         <div className="flex flex-col items-center gap-4">
