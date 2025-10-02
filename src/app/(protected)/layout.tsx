@@ -50,6 +50,10 @@ export default function ProtectedLayout({
   const pathname = usePathname();
   const { dictionary } = useLanguage();
 
+  console.log("User object in layout:", user);
+  console.log("Loading state in layout:", loading);
+
+
   useEffect(() => {
     // If loading is finished and there's no user, redirect to login.
     if (!loading && !user) {
@@ -231,4 +235,6 @@ export default function ProtectedLayout({
     </div>
   );
 }
+
+
 
