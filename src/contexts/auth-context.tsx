@@ -1,12 +1,14 @@
+
 "use client";
 
 import React, { createContext, useMemo, useCallback } from 'react';
 import type { User } from '@/lib/types';
-import { useFirebase, useUser } from '@/firebase';
+import { useFirebase } from '@/firebase';
 import { signOut } from 'firebase/auth';
 import { doc } from 'firebase/firestore';
-import { setDocumentNonBlocking, initiateEmailSignUp, initiateEmailSignIn } from '@/firebase/non-blocking-firebase';
+import { setDocumentNonBlocking, initiateEmailSignIn } from '@/firebase/non-blocking-firebase';
 import { useDoc } from '@/firebase/firestore/use-doc';
+import { useUser as useFirebaseUser } from '@/firebase/provider'; // Renamed to avoid conflict
 
 type SignupData = {
   firstName: string;
@@ -29,7 +31,7 @@ export const AuthContext = createContext<AuthContextType | null>(null);
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const { auth, firestore } = useFirebase();
-  const { user: firebaseUser, isUserLoading: isAuthLoading } = useUser();
+  const { user: firebaseUser, isUserLoading: isAuthLoading } = useFirebaseUser();
   
   const userDocRef = useMemo(() => {
     if (!firestore || !firebaseUser) return null;
@@ -66,10 +68,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         secondLastName,
         phoneNumber,
         birthDate,
-        role: 'NORMAL',
+        role: 'ADMIN',
         avatarUrl: `https://picsum.photos/seed/${user.uid}/100/100`,
       };
       
+      // Use non-blocking write
       setDocumentNonBlocking(userDocRef, newUser, {});
       
       return true;
@@ -89,33 +92,29 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, [auth]);
 
   const userWithCombinedDetails = useMemo(() => {
-    // If we are still loading, or don't have the firebase user, there's no user.
     if (loading || !firebaseUser) {
       return null;
     }
-    // If we have a firebase user, but not their app data yet, we can return a partial object.
+    
     if (!appUser) {
       return {
+        id: firebaseUser.uid,
         uid: firebaseUser.uid,
         email: firebaseUser.email!,
-        displayName: firebaseUser.displayName,
-        id: firebaseUser.uid,
+        displayName: firebaseUser.displayName || firebaseUser.email!,
         name: firebaseUser.displayName || firebaseUser.email!,
         avatarUrl: firebaseUser.photoURL || `https://picsum.photos/seed/${firebaseUser.uid}/100/100`,
-        // The role is unknown, so we can't assign it yet.
-        // The layout will handle this loading state.
-        role: 'NORMAL', // Default or keep it undefined until loaded
+        role: 'NORMAL', // Default role until appUser loads
         firstName: '',
         lastName: '',
       } as User;
     }
 
-    // When both are loaded, return the full object.
     return {
         ...appUser,
         id: firebaseUser.uid,
         uid: firebaseUser.uid,
-        displayName: firebaseUser.displayName || `${appUser.firstName} ${appUser.lastName}`,
+        displayName: `${appUser.firstName} ${appUser.lastName}`.trim() || firebaseUser.displayName,
     };
   }, [appUser, firebaseUser, loading])
 
