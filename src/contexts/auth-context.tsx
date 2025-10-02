@@ -4,8 +4,8 @@
 import React, { createContext, useMemo, useCallback } from 'react';
 import type { User } from '@/lib/types';
 import { useFirebase } from '@/firebase';
-import { signOut } from 'firebase/auth';
-import { doc } from 'firebase/firestore';
+import { deleteUser, signOut } from 'firebase/auth';
+import { doc, setDoc } from 'firebase/firestore';
 import { setDocumentNonBlocking, initiateEmailSignIn } from '@/firebase/non-blocking-firebase';
 import { useDoc } from '@/firebase/firestore/use-doc';
 import { useUser as useFirebaseUser } from '@/firebase/provider'; // Renamed to avoid conflict
@@ -56,26 +56,30 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const { email, password, firstName, lastName, secondLastName, phoneNumber, birthDate } = data;
     
     try {
-      // This part still needs to be awaited to get the user credential for doc creation
       const userCredential = await auth.createUserWithEmailAndPassword(email, password);
       const user = userCredential.user;
 
-      const userDocRef = doc(firestore, "users", user.uid);
-      const newUser: Omit<User, 'id' | 'password' | 'name' | 'displayName'> = {
-        email,
-        firstName,
-        lastName,
-        secondLastName,
-        phoneNumber,
-        birthDate,
-        role: 'ADMIN',
-        avatarUrl: `https://picsum.photos/seed/${user.uid}/100/100`,
-      };
-      
-      // Use non-blocking write
-      setDocumentNonBlocking(userDocRef, newUser, {});
-      
-      return true;
+      try {
+        const userDocRef = doc(firestore, "users", user.uid);
+        const newUser: Omit<User, 'id' | 'password' | 'name' | 'displayName'> = {
+          email,
+          firstName,
+          lastName,
+          secondLastName,
+          phoneNumber,
+          birthDate,
+          role: 'ADMIN',
+          avatarUrl: `https://picsum.photos/seed/${user.uid}/100/100`,
+        };
+        await setDoc(userDocRef, newUser);
+        
+        return true;
+      } catch (firestoreError) {
+        console.error("Firestore user creation failed, deleting auth user.", firestoreError);
+        // If creating the Firestore document fails, delete the auth user to prevent orphans.
+        await deleteUser(user);
+        return false;
+      }
     } catch (error) {
       console.error("Firebase signup failed", error);
       return false;
