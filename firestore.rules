@@ -1,121 +1,66 @@
-/**
- * @fileoverview Firestore Security Rules for the Super Smart List application.
- *
- * Core Philosophy:
- * This ruleset enforces a user-ownership model for shopping lists and list items,
- * and an admin-controlled model for categories, brands, and products. Data is
- * segregated into user-specific subcollections and top-level admin-managed collections
- * to simplify access control.
- *
- * Data Structure:
- * - /users/{userId}: Stores user profiles, with the 'role' field determining admin status.
- * - /users/{userId}/shoppingLists/{shoppingListId}: Shopping lists owned by each user.
- * - /users/{userId}/shoppingLists/{shoppingListId}/listItems/{listItemId}: Items within a shopping list.
- * - /categories/{categoryId}: Categories of items, managed by admins.
- * - /brands/{brandId}: Brands of products, managed by admins.
- * - /products/{productId}: Product information, managed by admins.
- * - /roles_admin/{userId}: Documents in this collection indicate admin privileges
- *
- * Key Security Decisions:
- * - Users can only access their own shopping lists and list items.
- * - Admins (users with a document in `/roles_admin/{userId}`) can manage categories, brands, and products.
- * - Listing of shopping lists is restricted to the owner of the lists.
- * - The rules avoid complex `get()` calls by denormalizing authorization data where needed.
- *
- * Denormalization for Authorization:
- * - User roles are stored directly in the user document (/users/{userId}) to avoid extra reads.
- * - The userId is part of the path for shopping lists, removing the need to duplicate in the document itself.
- */
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
     /**
-     * @description Checks if the current user is signed in.
-     * @path N/A (Helper function)
-     * @allow N/A (Helper function)
-     * @deny N/A (Helper function)
-     * @principle Requires authentication for all protected resources.
-     */
-    function isSignedIn() {
-      return request.auth != null;
-    }
-
-    /**
-     * @description Checks if the current user is the owner of the resource, based on the userId.
-     * @path N/A (Helper function)
-     * @allow N/A (Helper function)
-     * @deny N/A (Helper function)
-     * @principle Enforces ownership-based access control.
-     */
-    function isOwner(userId) {
-      return isSignedIn() && request.auth.uid == userId;
-    }
-
-    /**
-     * @description Checks if the current user is the owner of an existing resource.
-     *              This function combines the ownership check with an existence check.
-     * @path N/A (Helper function)
-     * @allow N/A (Helper function)
-     * @deny N/A (Helper function)
-     * @principle Ensures resource exists before authorizing owner-based access.
-     */
-    function isExistingOwner(userId) {
-        return isOwner(userId) && resource != null;
-    }
-
-    /**
-     * @description Checks if the current user has admin privileges by verifying the existence
-     *              of a document under /roles_admin/{userId} matching the user's UID.
-     * @path N/A (Helper function)
-     * @allow N/A (Helper function)
-     * @deny N/A (Helper function)
-     * @principle Implements role-based access control.
-     */
-    function isAdmin() {
-      return exists(/databases/$(database)/documents/roles_admin/$(request.auth.uid));
-    }
-
-    /**
-     * @description Rules for user profiles.
+     * @description Controls access to user profiles.
      * @path /users/{userId}
-     * @allow (create) If the user is creating their own profile (userId matches auth.uid).
-     * @deny (create) If the user is trying to create a profile for another user.
-     * @allow (get) If the user is requesting their own profile.
-     * @deny (get) If the user is requesting another user's profile.
-     * @principle Enforces user-ownership for profile data.
+     * @allow (create) - User with ID 'user123' can create their own profile.
+     *          request.auth.uid == 'user123'
+     * @allow (get) - User with ID 'user123' can read their own profile.
+     *          request.auth.uid == 'user123'
+     * @allow (update) - User with ID 'user123' can update their own profile.
+     *          request.auth.uid == 'user123'
+     * @allow (delete) - User with ID 'user123' can delete their own profile.
+     *          request.auth.uid == 'user123'
+     * @deny (create) - User with ID 'user456' attempts to create a profile with ID 'user123'.
+     *          request.auth.uid == 'user456', resource.data.id == 'user123'
+     * @principle Enforces document ownership for writes.
      */
     match /users/{userId} {
       allow get: if isOwner(userId);
-      allow list: if false;
-      allow create: if isOwner(userId) && request.resource.data.id == userId;
-      allow update: if isExistingOwner(userId) && request.resource.data.id == resource.data.id;
-      allow delete: if isExistingOwner(userId);
+      allow list: if false; // Prevent listing all users
+      allow create: if isOwner(userId);
+      allow update: if isOwner(userId);
+      allow delete: if isOwner(userId);
     }
 
     /**
-     * @description Rules for shopping lists under a user's profile.
+     * @description Controls access to shopping lists owned by a specific user.
      * @path /users/{userId}/shoppingLists/{shoppingListId}
-     * @allow (create) If the user is creating a list under their own profile.
-     * @deny (create) If the user is creating a list under another user's profile.
-     * @allow (get) If the user is requesting a list under their own profile.
-     * @deny (get) If the user is requesting a list under another user's profile.
-     * @principle Enforces user-ownership for shopping list data.
+     * @allow (create) - User with ID 'user123' can create a shopping list under their profile.
+     *          request.auth.uid == 'user123'
+     * @allow (get) - User with ID 'user123' can read a shopping list under their profile.
+     *          request.auth.uid == 'user123'
+     * @allow (update) - User with ID 'user123' can update a shopping list under their profile.
+     *          request.auth.uid == 'user123'
+     * @allow (delete) - User with ID 'user123' can delete a shopping list under their profile.
+     *          request.auth.uid == 'user123'
+     * @deny (create) - User with ID 'user456' attempts to create a shopping list under user 'user123''s profile.
+     *          request.auth.uid == 'user456', resource.data.userId == 'user123'
+     * @principle Enforces document ownership for writes.
      */
     match /users/{userId}/shoppingLists/{shoppingListId} {
       allow get: if isOwner(userId);
       allow list: if isOwner(userId);
       allow create: if isOwner(userId);
-      allow update: if isExistingOwner(userId);
-      allow delete: if isExistingOwner(userId);
+      allow update: if isOwner(userId);
+      allow delete: if isOwner(userId);
     }
 
     /**
-     * @description Rules for categories, which are managed by admins.
+     * @description Controls access to categories. Only admins can manage categories.
      * @path /categories/{categoryId}
-     * @allow (get, list) Public read access for all categories.
-     * @allow (create, update, delete) Only admins can create, update, or delete categories.
-     * @principle Restricts category management to admin users.
+     * @allow (get) - Anyone can read a category.
+     * @allow (create) - Admin can create a category.
+     *          isAdmin() == true
+     * @allow (update) - Admin can update a category.
+     *          isAdmin() == true
+     * @allow (delete) - Admin can delete a category.
+     *          isAdmin() == true
+     * @deny (create) - Non-admin attempts to create a category.
+     *          isAdmin() == false
+     * @principle Enforces admin-only access for writes.
      */
     match /categories/{categoryId} {
       allow get, list: if true;
@@ -123,11 +68,18 @@ service cloud.firestore {
     }
 
     /**
-     * @description Rules for brands, which are managed by admins.
+     * @description Controls access to brands. Only admins can manage brands.
      * @path /brands/{brandId}
-     * @allow (get, list) Public read access for all brands.
-     * @allow (create, update, delete) Only admins can create, update, or delete brands.
-     * @principle Restricts brand management to admin users.
+     * @allow (get) - Anyone can read a brand.
+     * @allow (create) - Admin can create a brand.
+     *          isAdmin() == true
+     * @allow (update) - Admin can update a brand.
+     *          isAdmin() == true
+     * @allow (delete) - Admin can delete a brand.
+     *          isAdmin() == true
+     * @deny (create) - Non-admin attempts to create a brand.
+     *          isAdmin() == false
+     * @principle Enforces admin-only access for writes.
      */
     match /brands/{brandId} {
       allow get, list: if true;
@@ -135,11 +87,18 @@ service cloud.firestore {
     }
 
     /**
-     * @description Rules for products, which are managed by admins.
+     * @description Controls access to products. Only admins can manage products.
      * @path /products/{productId}
-     * @allow (get, list) Public read access for all products.
-     * @allow (create, update, delete) Only admins can create, update, or delete products.
-     * @principle Restricts product management to admin users.
+     * @allow (get) - Anyone can read a product.
+     * @allow (create) - Admin can create a product.
+     *          isAdmin() == true
+     * @allow (update) - Admin can update a product.
+     *          isAdmin() == true
+     * @allow (delete) - Admin can delete a product.
+     *          isAdmin() == true
+     * @deny (create) - Non-admin attempts to create a product.
+     *          isAdmin() == false
+     * @principle Enforces admin-only access for writes.
      */
     match /products/{productId} {
       allow get, list: if true;
@@ -147,50 +106,60 @@ service cloud.firestore {
     }
 
     /**
-     * @description Rules for list items under a shopping list.
+     * @description Controls access to list items within a shopping list.
      * @path /users/{userId}/shoppingLists/{shoppingListId}/listItems/{listItemId}
-     * @allow (create) If the user owns the parent shopping list.
-     * @deny (create) If the user does not own the parent shopping list.
-     * @allow (get) If the user owns the parent shopping list.
-     * @deny (get) If the user does not own the parent shopping list.
-     * @principle Enforces user-ownership for list items.
+     * @allow (create) - User with ID 'user123' can create a list item under their shopping list.
+     *          request.auth.uid == 'user123'
+     * @allow (get) - User with ID 'user123' can read a list item under their shopping list.
+     *          request.auth.uid == 'user123'
+     * @allow (update) - User with ID 'user123' can update a list item under their shopping list.
+     *          request.auth.uid == 'user123'
+     * @allow (delete) - User with ID 'user123' can delete a list item under their shopping list.
+     *          request.auth.uid == 'user123'
+     * @deny (create) - User with ID 'user456' attempts to create a list item under user 'user123''s shopping list.
+     *          request.auth.uid == 'user456'
+     * @principle Enforces document ownership for writes.
      */
     match /users/{userId}/shoppingLists/{shoppingListId}/listItems/{listItemId} {
       allow get: if isOwner(userId);
       allow list: if isOwner(userId);
       allow create: if isOwner(userId);
-      allow update: if isExistingOwner(userId);
-      allow delete: if isExistingOwner(userId);
+      allow update: if isOwner(userId);
+      allow delete: if isOwner(userId);
     }
-
-      /**
-     * @description Rules for roles_admin documents.
+    
+    /**
+     * @description Grants admin privileges based on document existence.
      * @path /roles_admin/{userId}
-     * @allow (get) If the user is requesting their own admin role.
-     * @deny (get) If the user is requesting another user's admin role.
-     * @allow (create) If the user is creating their own admin role (userId matches auth.uid) by an admin.
-     * @deny (create) If the user is trying to create an admin role for another user.
-     *
-     * @principle Admin privileges are determined by the existence of a document under /roles_admin/{userId}.
+     * @allow (get) - Anyone can get access
+     * @principle existence of the document dictates access.
      */
-      match /roles_admin/{userId} {
-        allow get: if isOwner(userId);
-        allow list: if false;
-        allow create: if isAdmin() && isOwner(userId);
+    match /roles_admin/{userId} {
+        allow get: if true;
+        allow create: if false;
         allow update: if false;
-        allow delete: if isAdmin() && isOwner(userId);
+        allow delete: if false;
     }
+  }
 
-      /**
-       * @description Rules for the top-level shoppingLists collection.  The original error indicated a permission error on this path.
-       * @path /shoppingLists
-       * @allow (get, list): if false - Listing the top-level collection is not permitted.  Individual lists must be accessed via /users/{userId}/shoppingLists/{shoppingListId}
-       * @allow (create, update, delete): if false - Writing to this top-level collection is not permitted.
-       * @principle The correct path for shopping lists is nested under the user's ID. The app should not be trying to access the top-level collection.
-       */
-      match /shoppingLists {
-        allow get, list: if false;
-        allow create, update, delete: if false;
-      }
+  // Helper functions
+  function isSignedIn() {
+    return request.auth != null;
+  }
+
+  function isOwner(userId) {
+    return isSignedIn() && request.auth.uid == userId;
+  }
+
+  function isExistingOwner(userId) {
+      return isOwner(userId) && getSelf().data != null;
+  }
+
+    function getSelf() {
+    return get(/databases/$(database)/documents/users/$(request.auth.uid));
+  }
+
+  function isAdmin() {
+    return exists(/databases/$(database)/documents/roles_admin/$(request.auth.uid));
   }
 }
