@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useEffect } from 'react';
@@ -54,7 +55,10 @@ export default function ProtectedLayout({
     if (!loading && !user) {
       router.push('/login');
     }
-  }, [user, loading, router]);
+    if (!loading && user?.role === 'ADMIN' && !pathname.startsWith('/admin')) {
+      router.replace('/admin');
+    }
+  }, [user, loading, router, pathname]);
   
   const handleLogout = async () => {
     await signOut(auth);
@@ -68,6 +72,18 @@ export default function ProtectedLayout({
             <Logo id="loading-logo" className="h-12 w-12 animate-pulse" />
             <Skeleton id="loading-skeleton" className="h-4 w-48" />
           </div>
+      </div>
+    );
+  }
+
+  // Specific loading state for admin redirection
+  if (user.role === 'ADMIN' && !pathname.startsWith('/admin')) {
+     return (
+      <div id="admin-redirecting-screen" className="flex h-screen w-full items-center justify-center">
+        <div className="flex flex-col items-center gap-4">
+          <Shield className="h-12 w-12 animate-pulse text-primary" />
+          <p className="text-muted-foreground">Redirecting to admin dashboard...</p>
+        </div>
       </div>
     );
   }
@@ -101,7 +117,7 @@ export default function ProtectedLayout({
                   key={link.href}
                   href={link.href}
                   id={link.id}
-                  className={`flex items-center gap-3 rounded-lg px-3 py-2 transition-all hover:text-primary ${pathname.startsWith(link.href) ? 'bg-accent text-primary' : 'text-muted-foreground'}`}
+                  className={`flex items-center gap-3 rounded-lg px-3 py-2 transition-all hover:text-primary ${pathname.startsWith(link.href) && (link.href !== '/admin' || pathname === '/admin') ? 'bg-accent text-primary' : 'text-muted-foreground'}`}
                 >
                   <link.icon className="h-4 w-4" />
                   {link.label}

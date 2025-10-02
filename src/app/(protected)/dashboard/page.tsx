@@ -1,8 +1,7 @@
+
 "use client";
 
-import { useEffect } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useAuth } from "@/hooks/use-auth";
 import { useCollection, useFirestore, useMemoFirebase } from "@/firebase";
 import { Button } from "@/components/ui/button";
@@ -13,34 +12,27 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { PlusCircle, ShoppingBasket, Shield } from "lucide-react";
+import { PlusCircle, ShoppingBasket } from "lucide-react";
 import { collection } from "firebase/firestore";
-import { ShoppingList } from "@/lib/types";
+import type { ShoppingList } from "@/lib/types";
 import { useLanguage } from "@/contexts/language-context";
 import { Skeleton } from "@/components/ui/skeleton";
 
 export default function Dashboard() {
-  const { user, loading } = useAuth();
+  const { user, loading: isAuthLoading } = useAuth();
   const firestore = useFirestore();
   const { dictionary } = useLanguage();
-  const router = useRouter();
-
-  useEffect(() => {
-    if (!loading && user?.role === 'ADMIN') {
-      router.replace('/admin');
-    }
-  }, [user, loading, router]);
 
   const shoppingListsQuery = useMemoFirebase(() => {
-    if (!user || !firestore || user.role === 'ADMIN') return null;
+    if (!user || !firestore) return null;
     return collection(firestore, 'users', user.uid, 'shoppingLists');
   }, [firestore, user]);
 
   const { data: userLists, isLoading: areListsLoading } = useCollection<ShoppingList>(shoppingListsQuery);
 
-  const isLoading = loading || areListsLoading;
+  const isLoading = isAuthLoading || areListsLoading;
 
-  if (loading && user?.role !== 'ADMIN') {
+  if (isLoading) {
     return (
       <>
         <div id="dashboard-skeleton-header" className="flex items-center justify-between">
@@ -79,18 +71,6 @@ export default function Dashboard() {
       </>
     )
   }
-
-  if (user?.role === 'ADMIN') {
-    return (
-      <div id="admin-redirecting-screen" className="flex h-full w-full items-center justify-center">
-        <div className="flex flex-col items-center gap-4">
-          <Shield className="h-12 w-12 animate-pulse text-primary" />
-          <p className="text-muted-foreground">Redirecting to admin dashboard...</p>
-        </div>
-      </div>
-    );
-  }
-
 
   const getCompletionStats = (list: ShoppingList) => {
     if (!list.items || list.items.length === 0) return "0/0";
