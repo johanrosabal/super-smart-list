@@ -13,14 +13,14 @@ export default function LanguageSwitcher() {
         size="sm"
         onClick={() => setLanguage('en')}
       >
-        EN
+        English
       </Button>
       <Button
         variant={language === 'es' ? 'secondary' : 'ghost'}
         size="sm"
         onClick={() => setLanguage('es')}
       >
-        ES
+        Español
       </Button>
     </div>
   );
