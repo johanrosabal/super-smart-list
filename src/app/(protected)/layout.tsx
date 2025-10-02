@@ -135,8 +135,11 @@ export default function ProtectedLayout({
     );
   }
   
+  // This check now happens *after* the main loading check.
+  // If loading is done, and there's no user, we know they need to log in.
   if (!user) {
-    // This can be a loading screen as well, since the useEffect is handling the redirect.
+    // router.replace('/login') is already called in useEffect.
+    // We show a loading/redirecting screen to prevent a flash of content.
     return (
        <div id="redirecting-to-login-screen" className="flex h-screen w-screen items-center justify-center">
           <div className="flex flex-col items-center gap-4">
@@ -147,9 +150,10 @@ export default function ProtectedLayout({
     );
   }
   
-  // If the user is an ADMIN but is not on an admin route, redirect them.
+  // If we have a user and they are an ADMIN but not on an admin route, redirect them.
   if (user.role === 'ADMIN' && !pathname.startsWith('/admin')) {
      router.replace('/admin');
+     // Show a redirecting screen while Next.js handles the route change.
      return (
       <div id="admin-redirecting-screen" className="flex h-screen w-full items-center justify-center">
         <div className="flex flex-col items-center gap-4">
@@ -235,6 +239,3 @@ export default function ProtectedLayout({
     </div>
   );
 }
-
-
-

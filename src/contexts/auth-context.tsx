@@ -1,6 +1,6 @@
 "use client";
 
-import React, { createContext, useState, useEffect, useMemo, useCallback } from 'react';
+import React, { createContext, useMemo, useCallback } from 'react';
 import type { User } from '@/lib/types';
 import { useFirebase, useUser } from '@/firebase';
 import { signOut } from 'firebase/auth';
@@ -38,18 +38,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const { data: appUser, isLoading: isUserDocLoading } = useDoc<User>(userDocRef);
 
-  const loading = isAuthLoading || (!!firebaseUser && !appUser);
+  // The 'loading' state is true if we are checking auth OR if we have a user but are still fetching their profile data.
+  const loading = isAuthLoading || (!!firebaseUser && isUserDocLoading);
 
   const login = useCallback(async (email: string, pass: string): Promise<void> => {
     if (!auth) {
       console.error("Auth service not available");
       return;
     };
-    try {
-      initiateEmailSignIn(auth, email, pass);
-    } catch (error) {
-      console.error("Firebase login failed", error);
-    }
+    initiateEmailSignIn(auth, email, pass);
   }, [auth]);
 
   const signup = useCallback(async (data: SignupData): Promise<boolean> => {
@@ -92,13 +89,35 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, [auth]);
 
   const userWithCombinedDetails = useMemo(() => {
-    if (!appUser || !firebaseUser) return null;
+    // If we are still loading, or don't have the firebase user, there's no user.
+    if (loading || !firebaseUser) {
+      return null;
+    }
+    // If we have a firebase user, but not their app data yet, we can return a partial object.
+    if (!appUser) {
+      return {
+        uid: firebaseUser.uid,
+        email: firebaseUser.email!,
+        displayName: firebaseUser.displayName,
+        id: firebaseUser.uid,
+        name: firebaseUser.displayName || firebaseUser.email!,
+        avatarUrl: firebaseUser.photoURL || `https://picsum.photos/seed/${firebaseUser.uid}/100/100`,
+        // The role is unknown, so we can't assign it yet.
+        // The layout will handle this loading state.
+        role: 'NORMAL', // Default or keep it undefined until loaded
+        firstName: '',
+        lastName: '',
+      } as User;
+    }
+
+    // When both are loaded, return the full object.
     return {
         ...appUser,
+        id: firebaseUser.uid,
         uid: firebaseUser.uid,
         displayName: firebaseUser.displayName || `${appUser.firstName} ${appUser.lastName}`,
     };
-  }, [appUser, firebaseUser])
+  }, [appUser, firebaseUser, loading])
 
 
   const value = useMemo(() => ({ 
