@@ -2,7 +2,7 @@
 "use client";
 
 import React, { useEffect } from 'react';
-import { useRouter } from 'next/navigation';
+import { useRouter, usePathname } from 'next/navigation';
 import { useAuth } from '@/hooks/use-auth';
 import { signOut } from 'firebase/auth';
 import { useAuth as useFirebaseAuth } from '@/firebase';
@@ -34,7 +34,6 @@ import {
 } from "lucide-react";
 import Link from 'next/link';
 import { Logo } from '@/components/icons';
-import { usePathname } from 'next/navigation';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useLanguage } from '@/contexts/language-context';
 import LanguageSwitcher from '@/components/language-switcher';
@@ -52,10 +51,16 @@ export default function ProtectedLayout({
   const { dictionary } = useLanguage();
 
   useEffect(() => {
+    // If loading is finished and there's no user, redirect to login.
     if (!loading && !user) {
-      router.push('/login');
+      router.replace('/login');
     }
-  }, [user, loading, router]);
+    // If loading is finished, there IS a user, they are an ADMIN, and are NOT on an admin path
+    if (!loading && user?.role === 'ADMIN' && !pathname.startsWith('/admin')) {
+      router.replace('/admin');
+    }
+  }, [user, loading, router, pathname]);
+
 
   const handleLogout = async () => {
     await signOut(auth);
@@ -124,15 +129,14 @@ export default function ProtectedLayout({
        <div id="loading-screen" className="flex h-screen w-screen items-center justify-center">
           <div className="flex flex-col items-center gap-4">
             <Logo id="loading-logo" className="h-12 w-12 animate-pulse" />
-            <Skeleton id="loading-skeleton" className="h-4 w-48" />
+            <p className="text-muted-foreground">Loading...</p>
           </div>
       </div>
     );
   }
-
-  // If user is ADMIN and not on an admin route, redirect them.
+  
+  // While the useEffect is redirecting the admin, show a dedicated screen.
   if (user.role === 'ADMIN' && !pathname.startsWith('/admin')) {
-     router.replace('/admin');
      return (
       <div id="admin-redirecting-screen" className="flex h-screen w-full items-center justify-center">
         <div className="flex flex-col items-center gap-4">
@@ -218,4 +222,3 @@ export default function ProtectedLayout({
     </div>
   );
 }
-
