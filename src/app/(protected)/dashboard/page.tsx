@@ -13,10 +13,12 @@ import {
 import { PlusCircle, ShoppingBasket } from "lucide-react";
 import { collection, query, where } from "firebase/firestore";
 import { ShoppingList } from "@/lib/types";
+import { useLanguage } from "@/contexts/language-context";
 
 export default function Dashboard() {
   const { user } = useUser();
   const firestore = useFirestore();
+  const { dictionary } = useLanguage();
 
   const shoppingListsQuery = useMemoFirebase(() => {
     if (!user) return null;
@@ -37,16 +39,16 @@ export default function Dashboard() {
       <div className="flex items-center justify-between">
         <div>
            {/* @ts-ignore */}
-          <h1 className="text-3xl font-bold font-headline">Welcome back, {user?.displayName?.split(' ')[0]}!</h1>
-          <p className="text-muted-foreground">Here's a look at your shopping lists.</p>
+          <h1 className="text-3xl font-bold font-headline">{dictionary.dashboard.welcome}, {user?.displayName?.split(' ')[0]}!</h1>
+          <p className="text-muted-foreground">{dictionary.dashboard.description}</p>
         </div>
         <Button>
           <PlusCircle className="mr-2 h-4 w-4" />
-          Create New List
+          {dictionary.dashboard.createNewList}
         </Button>
       </div>
 
-      {isLoading && <p>Loading lists...</p>}
+      {isLoading && <p>{dictionary.dashboard.loadingLists}</p>}
 
       {!isLoading && userLists && userLists.length > 0 ? (
          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
@@ -64,8 +66,8 @@ export default function Dashboard() {
                 </CardHeader>
                 <CardContent>
                   <div className="text-sm text-muted-foreground">
-                    <p>Created: {new Date(list.createdAt).toLocaleDateString()}</p>
-                    <p>Items: {getCompletionStats(list)} completed</p>
+                    <p>{dictionary.dashboard.created}: {new Date(list.createdAt).toLocaleDateString()}</p>
+                    <p>{dictionary.dashboard.items}: {getCompletionStats(list)} {dictionary.dashboard.completed}</p>
                   </div>
                 </CardContent>
               </Card>
@@ -76,11 +78,11 @@ export default function Dashboard() {
         !isLoading && (
           <Card className="flex flex-col items-center justify-center p-10 text-center border-dashed">
             <ShoppingBasket className="h-12 w-12 text-muted-foreground mb-4" />
-            <h3 className="text-xl font-semibold font-headline">No lists yet!</h3>
-            <p className="text-muted-foreground mb-4">Get started by creating your first shopping list.</p>
+            <h3 className="text-xl font-semibold font-headline">{dictionary.dashboard.noListsTitle}</h3>
+            <p className="text-muted-foreground mb-4">{dictionary.dashboard.noListsDescription}</p>
             <Button>
               <PlusCircle className="mr-2 h-4 w-4" />
-              Create a List
+              {dictionary.dashboard.createAList}
             </Button>
           </Card>
         )

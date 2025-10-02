@@ -17,11 +17,14 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Logo } from "@/components/icons";
 import { useToast } from "@/hooks/use-toast";
+import { useLanguage } from '@/contexts/language-context';
+import LanguageSwitcher from '@/components/language-switcher';
 
 export default function RegisterPage() {
   const router = useRouter();
   const { signup } = useAuth();
   const { toast } = useToast();
+  const { dictionary } = useLanguage();
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
   const [secondLastName, setSecondLastName] = useState('');
@@ -48,8 +51,8 @@ export default function RegisterPage() {
     } else {
       toast({
         variant: "destructive",
-        title: "Registration Failed",
-        description: "An error occurred. The email might already be in use.",
+        title: dictionary.register.registrationFailedTitle,
+        description: dictionary.register.registrationFailedDescription,
       });
     }
     setIsRegistering(false);
@@ -61,15 +64,15 @@ export default function RegisterPage() {
         <CardHeader className="text-center">
           <div className="flex justify-center items-center gap-2 mb-4">
             <Logo className="h-8 w-8 text-primary" />
-            <h1 className="text-2xl font-headline font-bold">Super Smart List</h1>
+            <h1 className="text-2xl font-headline font-bold">{dictionary.appName}</h1>
           </div>
-          <CardTitle className="font-headline text-2xl">Create an account</CardTitle>
-          <CardDescription>Enter your details below to create your account.</CardDescription>
+          <CardTitle className="font-headline text-2xl">{dictionary.register.title}</CardTitle>
+          <CardDescription>{dictionary.register.description}</CardDescription>
         </CardHeader>
         <CardContent className="grid gap-4">
           <div className="grid grid-cols-2 gap-4">
             <div className="grid gap-2">
-              <Label htmlFor="firstName">Nombre</Label>
+              <Label htmlFor="firstName">{dictionary.register.firstNameLabel}</Label>
               <Input
                 id="firstName"
                 type="text"
@@ -81,7 +84,7 @@ export default function RegisterPage() {
               />
             </div>
             <div className="grid gap-2">
-              <Label htmlFor="lastName">Primer Apellido</Label>
+              <Label htmlFor="lastName">{dictionary.register.lastNameLabel}</Label>
               <Input
                 id="lastName"
                 type="text"
@@ -94,7 +97,7 @@ export default function RegisterPage() {
             </div>
           </div>
           <div className="grid gap-2">
-            <Label htmlFor="secondLastName">Segundo Apellido</Label>
+            <Label htmlFor="secondLastName">{dictionary.register.secondLastNameLabel}</Label>
             <Input
               id="secondLastName"
               type="text"
@@ -105,7 +108,7 @@ export default function RegisterPage() {
             />
           </div>
           <div className="grid gap-2">
-            <Label htmlFor="phoneNumber">Número de teléfono</Label>
+            <Label htmlFor="phoneNumber">{dictionary.register.phoneNumberLabel}</Label>
             <Input
               id="phoneNumber"
               type="tel"
@@ -116,7 +119,7 @@ export default function RegisterPage() {
             />
           </div>
           <div className="grid gap-2">
-            <Label htmlFor="birthDate">Fecha de nacimiento</Label>
+            <Label htmlFor="birthDate">{dictionary.register.birthDateLabel}</Label>
             <Input
               id="birthDate"
               type="date"
@@ -126,7 +129,7 @@ export default function RegisterPage() {
             />
           </div>
           <div className="grid gap-2">
-            <Label htmlFor="email">Email</Label>
+            <Label htmlFor="email">{dictionary.register.emailLabel}</Label>
             <Input
               id="email"
               type="email"
@@ -138,7 +141,7 @@ export default function RegisterPage() {
             />
           </div>
           <div className="grid gap-2">
-            <Label htmlFor="password">Password</Label>
+            <Label htmlFor="password">{dictionary.register.passwordLabel}</Label>
             <Input
               id="password"
               type="password"
@@ -151,13 +154,16 @@ export default function RegisterPage() {
         </CardContent>
         <CardFooter className="flex flex-col gap-4">
           <Button type="submit" className="w-full" disabled={isRegistering}>
-            {isRegistering ? 'Creating account...' : 'Create Account'}
+            {isRegistering ? dictionary.register.creatingAccountButton : dictionary.register.createAccountButton}
           </Button>
            <div className="mt-4 text-center text-sm">
-            Already have an account?{" "}
+            {dictionary.register.alreadyHaveAccount}{" "}
             <Link href="/login" className="underline">
-              Log in
+              {dictionary.register.loginLink}
             </Link>
+          </div>
+          <div className="mt-4">
+             <LanguageSwitcher />
           </div>
         </CardFooter>
       </form>

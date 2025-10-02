@@ -34,6 +34,8 @@ import Link from 'next/link';
 import { Logo } from '@/components/icons';
 import { usePathname } from 'next/navigation';
 import { Skeleton } from '@/components/ui/skeleton';
+import { useLanguage } from '@/contexts/language-context';
+import LanguageSwitcher from '@/components/language-switcher';
 
 export default function ProtectedLayout({
   children,
@@ -44,6 +46,7 @@ export default function ProtectedLayout({
   const auth = useFirebaseAuth();
   const router = useRouter();
   const pathname = usePathname();
+  const { dictionary } = useLanguage();
 
   useEffect(() => {
     if (!isUserLoading && !user) {
@@ -69,14 +72,14 @@ export default function ProtectedLayout({
   }
 
   const navLinks = [
-    { href: '/dashboard', label: 'Dashboard', icon: LayoutGrid },
-    { href: '/lists', label: 'My Lists', icon: List },
+    { href: '/dashboard', label: dictionary.layout.dashboard, icon: LayoutGrid },
+    { href: '/lists', label: dictionary.layout.myLists, icon: List },
   ];
 
   const adminLinks = [
-    { href: '/admin', label: 'Admin', icon: Shield },
-    { href: '/admin/categories', label: 'Categories', icon: Shapes },
-    { href: '/admin/products', label: 'Products', icon: Package },
+    { href: '/admin', label: dictionary.layout.admin, icon: Shield },
+    { href: '/admin/categories', label: dictionary.layout.categories, icon: Shapes },
+    { href: '/admin/products', label: dictionary.layout.products, icon: Package },
   ];
 
   const NavContent = () => (
@@ -84,12 +87,12 @@ export default function ProtectedLayout({
       <div className="flex h-16 items-center border-b px-4">
         <Link href="/dashboard" className="flex items-center gap-2 font-semibold">
           <Logo className="h-6 w-6" />
-          <span className="font-headline">Super Smart List</span>
+          <span className="font-headline">{dictionary.appName}</span>
         </Link>
       </div>
       <div className="flex-1 overflow-auto py-2">
         <nav className="grid items-start px-4 text-sm font-medium">
-          <p className="px-3 py-2 text-xs font-semibold text-muted-foreground">General</p>
+          <p className="px-3 py-2 text-xs font-semibold text-muted-foreground">{dictionary.layout.general}</p>
           {navLinks.map((link) => (
             <Link
               key={link.href}
@@ -103,7 +106,7 @@ export default function ProtectedLayout({
            {/* @ts-ignore */}
            {user.role === 'Admin' && (
              <>
-              <p className="px-3 py-4 text-xs font-semibold text-muted-foreground">Admin</p>
+              <p className="px-3 py-4 text-xs font-semibold text-muted-foreground">{dictionary.layout.admin}</p>
               {adminLinks.map((link) => (
                 <Link
                   key={link.href}
@@ -138,7 +141,7 @@ export default function ProtectedLayout({
                 className="shrink-0 lg:hidden"
               >
                 <Menu className="h-5 w-5" />
-                <span className="sr-only">Toggle navigation menu</span>
+                <span className="sr-only">{dictionary.layout.toggleNav}</span>
               </Button>
             </SheetTrigger>
             <SheetContent side="left" className="flex flex-col p-0">
@@ -149,6 +152,7 @@ export default function ProtectedLayout({
           <div className="w-full flex-1">
             {/* Can add breadcrumbs or search here */}
           </div>
+          <LanguageSwitcher />
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="ghost" size="icon" className="rounded-full">
@@ -157,18 +161,18 @@ export default function ProtectedLayout({
                   <AvatarImage src={user.avatarUrl} alt={user.displayName} />
                   <AvatarFallback>{user.email?.charAt(0).toUpperCase()}</AvatarFallback>
                 </Avatar>
-                <span className="sr-only">Toggle user menu</span>
+                <span className="sr-only">{dictionary.layout.toggleUserMenu}</span>
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
-              <DropdownMenuLabel>My Account</DropdownMenuLabel>
+              <DropdownMenuLabel>{dictionary.layout.myAccount}</DropdownMenuLabel>
               <DropdownMenuSeparator />
-              <DropdownMenuItem><UserIcon className="mr-2 h-4 w-4" /> Profile</DropdownMenuItem>
-              <DropdownMenuItem><Settings className="mr-2 h-4 w-4" /> Settings</DropdownMenuItem>
+              <DropdownMenuItem><UserIcon className="mr-2 h-4 w-4" /> {dictionary.layout.profile}</DropdownMenuItem>
+              <DropdownMenuItem><Settings className="mr-2 h-4 w-4" /> {dictionary.layout.settings}</DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuItem onClick={handleLogout}>
                 <LogOut className="mr-2 h-4 w-4" />
-                Logout
+                {dictionary.layout.logout}
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
