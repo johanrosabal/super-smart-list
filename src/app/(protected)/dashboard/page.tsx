@@ -40,7 +40,7 @@ export default function Dashboard() {
 
   const isLoading = loading || areListsLoading;
 
-  if (isLoading && user?.role !== 'ADMIN') {
+  if (loading && user?.role !== 'ADMIN') {
     return (
       <>
         <div id="dashboard-skeleton-header" className="flex items-center justify-between">
