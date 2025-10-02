@@ -13,23 +13,23 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { PlusCircle, ShoppingBasket } from "lucide-react";
+import { PlusCircle, ShoppingBasket, Shield } from "lucide-react";
 import { collection } from "firebase/firestore";
 import { ShoppingList } from "@/lib/types";
 import { useLanguage } from "@/contexts/language-context";
 import { Skeleton } from "@/components/ui/skeleton";
 
 export default function Dashboard() {
-  const { user, loading: isAuthLoading } = useAuth();
+  const { user, loading } = useAuth();
   const firestore = useFirestore();
   const { dictionary } = useLanguage();
   const router = useRouter();
 
   useEffect(() => {
-    if (!isAuthLoading && user?.role === 'ADMIN') {
+    if (!loading && user?.role === 'ADMIN') {
       router.replace('/admin');
     }
-  }, [user, isAuthLoading, router]);
+  }, [user, loading, router]);
 
   const shoppingListsQuery = useMemoFirebase(() => {
     if (!user || !firestore || user.role === 'ADMIN') return null;
@@ -38,38 +38,20 @@ export default function Dashboard() {
 
   const { data: userLists, isLoading: areListsLoading } = useCollection<ShoppingList>(shoppingListsQuery);
 
-  const isLoading = isAuthLoading || areListsLoading;
+  const isLoading = loading || areListsLoading;
 
-  if (user?.role === 'ADMIN') {
-    return (
-      <div id="admin-redirecting-screen" className="flex h-full w-full items-center justify-center">
-        <div className="flex flex-col items-center gap-4">
-          <Shield className="h-12 w-12 animate-pulse text-primary" />
-          <p className="text-muted-foreground">Redirecting to admin dashboard...</p>
-        </div>
-      </div>
-    );
-  }
-
-  const getCompletionStats = (list: ShoppingList) => {
-    if (!list.items || list.items.length === 0) return "0/0";
-    const total = list.items.length;
-    const completed = list.items.filter(item => item.isCompleted).length;
-    return `${completed}/${total}`;
-  };
-  
-  if (isLoading) {
+  if (isLoading && user?.role !== 'ADMIN') {
     return (
       <>
-        <div className="flex items-center justify-between">
+        <div id="dashboard-skeleton-header" className="flex items-center justify-between">
             <div className="space-y-2">
-                <Skeleton className="h-8 w-64" />
-                <Skeleton className="h-4 w-80" />
+                <Skeleton id="dashboard-skeleton-title" className="h-8 w-64" />
+                <Skeleton id="dashboard-skeleton-description" className="h-4 w-80" />
             </div>
-            <Skeleton className="h-10 w-40" />
+            <Skeleton id="dashboard-skeleton-button" className="h-10 w-40" />
         </div>
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-            <Card>
+        <div id="dashboard-skeleton-grid" className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 mt-8">
+            <Card id="dashboard-skeleton-card-1">
                 <CardHeader>
                     <Skeleton className="h-6 w-3/4 mb-2" />
                     <Skeleton className="h-4 w-1/2" />
@@ -81,7 +63,7 @@ export default function Dashboard() {
                     </div>
                 </CardContent>
             </Card>
-             <Card>
+             <Card id="dashboard-skeleton-card-2">
                 <CardHeader>
                     <Skeleton className="h-6 w-3/4 mb-2" />
                     <Skeleton className="h-4 w-1/2" />
@@ -98,6 +80,24 @@ export default function Dashboard() {
     )
   }
 
+  if (user?.role === 'ADMIN') {
+    return (
+      <div id="admin-redirecting-screen" className="flex h-full w-full items-center justify-center">
+        <div className="flex flex-col items-center gap-4">
+          <Shield className="h-12 w-12 animate-pulse text-primary" />
+          <p className="text-muted-foreground">Redirecting to admin dashboard...</p>
+        </div>
+      </div>
+    );
+  }
+
+
+  const getCompletionStats = (list: ShoppingList) => {
+    if (!list.items || list.items.length === 0) return "0/0";
+    const total = list.items.length;
+    const completed = list.items.filter(item => item.isCompleted).length;
+    return `${completed}/${total}`;
+  };
 
   return (
     <>
