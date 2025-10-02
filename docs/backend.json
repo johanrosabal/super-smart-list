@@ -1,0 +1,290 @@
+{
+  "entities": {
+    "User": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "User",
+      "type": "object",
+      "description": "Represents a user within the application.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the user entity."
+        },
+        "email": {
+          "type": "string",
+          "description": "User's email address.",
+          "format": "email"
+        },
+        "role": {
+          "type": "string",
+          "description": "Role of the user (e.g., Admin, Normal)."
+        }
+      },
+      "required": [
+        "id",
+        "email",
+        "role"
+      ]
+    },
+    "ShoppingList": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "ShoppingList",
+      "type": "object",
+      "description": "Represents a user's shopping list.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the shopping list entity."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to the User who owns this list. (Relationship: User 1:N ShoppingList)"
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the shopping list."
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "name"
+      ]
+    },
+    "Category": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Category",
+      "type": "object",
+      "description": "Represents a category of items.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the category entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the category."
+        }
+      },
+      "required": [
+        "id",
+        "name"
+      ]
+    },
+    "Brand": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Brand",
+      "type": "object",
+      "description": "Represents a brand of product.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the brand entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the brand."
+        }
+      },
+      "required": [
+        "id",
+        "name"
+      ]
+    },
+    "Product": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Product",
+      "type": "object",
+      "description": "Represents a product item.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the product entity."
+        },
+        "categoryId": {
+          "type": "string",
+          "description": "Reference to the Category this product belongs to. (Relationship: Category 1:N Product)"
+        },
+        "brandId": {
+          "type": "string",
+          "description": "Reference to the Brand of this product. (Relationship: Brand 1:N Product)"
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the product."
+        }
+      },
+      "required": [
+        "id",
+        "categoryId",
+        "brandId",
+        "name"
+      ]
+    },
+    "ListItem": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "ListItem",
+      "type": "object",
+      "description": "Represents an item in a shopping list.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the list item entity."
+        },
+        "shoppingListId": {
+          "type": "string",
+          "description": "Reference to the ShoppingList this item belongs to. (Relationship: ShoppingList 1:N ListItem)"
+        },
+        "productId": {
+          "type": "string",
+          "description": "Reference to the Product being added to the list. (Relationship: Product 1:N ListItem)"
+        },
+        "quantity": {
+          "type": "number",
+          "description": "Quantity of the product in the list item."
+        }
+      },
+      "required": [
+        "id",
+        "shoppingListId",
+        "productId",
+        "quantity"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/users/{userId}",
+        "definition": {
+          "entityName": "User",
+          "schema": {
+            "$ref": "#/backend/entities/User"
+          },
+          "description": "Stores user profiles. Includes 'role' for role-based access control.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/shoppingLists/{shoppingListId}",
+        "definition": {
+          "entityName": "ShoppingList",
+          "schema": {
+            "$ref": "#/backend/entities/ShoppingList"
+          },
+          "description": "Stores shopping lists owned by each user.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user who owns the shopping list."
+            },
+            {
+              "name": "shoppingListId",
+              "description": "The unique identifier for the shopping list."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/categories/{categoryId}",
+        "definition": {
+          "entityName": "Category",
+          "schema": {
+            "$ref": "#/backend/entities/Category"
+          },
+          "description": "Stores categories of items. Accessible and manageable by admins.",
+          "params": [
+            {
+              "name": "categoryId",
+              "description": "The unique identifier for the category."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/brands/{brandId}",
+        "definition": {
+          "entityName": "Brand",
+          "schema": {
+            "$ref": "#/backend/entities/Brand"
+          },
+          "description": "Stores brands of products. Accessible and manageable by admins.",
+          "params": [
+            {
+              "name": "brandId",
+              "description": "The unique identifier for the brand."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/products/{productId}",
+        "definition": {
+          "entityName": "Product",
+          "schema": {
+            "$ref": "#/backend/entities/Product"
+          },
+          "description": "Stores product information. Accessible and manageable by admins.",
+          "params": [
+            {
+              "name": "productId",
+              "description": "The unique identifier for the product."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/shoppingLists/{shoppingListId}/listItems/{listItemId}",
+        "definition": {
+          "entityName": "ListItem",
+          "schema": {
+            "$ref": "#/backend/entities/ListItem"
+          },
+          "description": "Stores items within a shopping list. Owned by the user who owns the shopping list.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user who owns the shopping list."
+            },
+            {
+              "name": "shoppingListId",
+              "description": "The unique identifier for the shopping list."
+            },
+            {
+              "name": "listItemId",
+              "description": "The unique identifier for the list item."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/roles_admin/{userId}",
+        "definition": {
+          "entityName": "adminRole",
+          "schema": {
+            "$ref": "#/backend/entities/User"
+          },
+          "description": "Documents in this collection indicate admin privileges. Existence of a document with a userId matching request.auth.uid grants admin access.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the admin user."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore data structure is designed to support the Super Smart List application, focusing on user authentication, list creation, categorized item input, and default list management by admins. The structure prioritizes Authorization Independence by avoiding hierarchical authorization dependencies and denormalizing authorization data where necessary. Structural Segregation is applied to keep data with different access requirements in separate collections. Access Modeling follows consistent patterns for ownership and collaborative data. Explicit State Modeling is used for clarity, and the schema is designed for predictability. \n\nAuthorization Independence:\n*   User roles are stored directly within the user document, avoiding the need for complex `get()` calls to determine authorization. This enables atomic operations and simplifies debugging.\n*   For collaborative data, like shared shopping lists (if implemented in the future), a 'members' map would be denormalized into each document to determine access rights without relying on parent document reads.\n\nQAPs (Rules are not Filters):\n*   The segregation of user-owned data (shopping lists) under `/users/{userId}/shoppingLists/{shoppingListId}` ensures that listing shopping lists only requires checking the `userId` against `request.auth.uid`, preventing the need to filter based on document content. Admin-managed categories, brands, and products are stored in separate top-level collections, which allow for straightforward security rules based on admin role existence."
+  }
+}
