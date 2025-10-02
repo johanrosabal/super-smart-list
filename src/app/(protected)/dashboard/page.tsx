@@ -21,8 +21,9 @@ export default function Dashboard() {
   const { dictionary } = useLanguage();
 
   const shoppingListsQuery = useMemoFirebase(() => {
-    if (!user) return null;
-    return query(collection(firestore, 'shoppingLists'), where('ownerId', '==', user.uid));
+    if (!user || !firestore) return null;
+    // Corrected path to the user's nested shoppingLists subcollection
+    return collection(firestore, 'users', user.uid, 'shoppingLists');
   }, [firestore, user]);
 
   const { data: userLists, isLoading } = useCollection<ShoppingList>(shoppingListsQuery);

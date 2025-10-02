@@ -151,8 +151,7 @@
       "description": "Represents an item in a shopping list.",
       "properties": {
         "id": {
-          "type": "string",
-          "description": "Unique identifier for the list item entity."
+          "type": "string",          "description": "Unique identifier for the list item entity."
         },
         "shoppingListId": {
           "type": "string",
