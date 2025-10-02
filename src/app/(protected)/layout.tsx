@@ -55,11 +55,7 @@ export default function ProtectedLayout({
     if (!loading && !user) {
       router.replace('/login');
     }
-    // If loading is finished, there IS a user, they are an ADMIN, and are NOT on an admin path
-    if (!loading && user?.role === 'ADMIN' && !pathname.startsWith('/admin')) {
-      router.replace('/admin');
-    }
-  }, [user, loading, router, pathname]);
+  }, [user, loading, router]);
 
 
   const handleLogout = async () => {
@@ -124,7 +120,7 @@ export default function ProtectedLayout({
     </>
   );
   
-  if (loading || !user) {
+  if (loading) {
     return (
        <div id="loading-screen" className="flex h-screen w-screen items-center justify-center">
           <div className="flex flex-col items-center gap-4">
@@ -135,8 +131,21 @@ export default function ProtectedLayout({
     );
   }
   
-  // While the useEffect is redirecting the admin, show a dedicated screen.
+  if (!user) {
+    // This can be a loading screen as well, since the useEffect is handling the redirect.
+    return (
+       <div id="redirecting-to-login-screen" className="flex h-screen w-screen items-center justify-center">
+          <div className="flex flex-col items-center gap-4">
+            <Logo id="redirect-logo" className="h-12 w-12 animate-pulse" />
+            <p className="text-muted-foreground">Redirecting to login...</p>
+          </div>
+      </div>
+    );
+  }
+  
+  // If the user is an ADMIN but is not on an admin route, redirect them.
   if (user.role === 'ADMIN' && !pathname.startsWith('/admin')) {
+     router.replace('/admin');
      return (
       <div id="admin-redirecting-screen" className="flex h-screen w-full items-center justify-center">
         <div className="flex flex-col items-center gap-4">
@@ -222,3 +231,4 @@ export default function ProtectedLayout({
     </div>
   );
 }
+
