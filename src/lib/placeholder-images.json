@@ -1,3 +1,46 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "product-1",
+      "description": "A carton of milk",
+      "imageUrl": "https://images.unsplash.com/photo-1576186726115-4d51596775d1?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHxtaWxrJTIwY2FydG9ufGVufDB8fHx8MTc1OTM2OTY4OHww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "milk carton"
+    },
+    {
+      "id": "product-2",
+      "description": "A loaf of bread",
+      "imageUrl": "https://images.unsplash.com/photo-1616841888027-89693dec0827?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHxicmVhZCUyMGxvYWZ8ZW58MHx8fHwxNzU5NDE2MDY4fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "bread loaf"
+    },
+    {
+      "id": "product-3",
+      "description": "A block of cheese",
+      "imageUrl": "https://images.unsplash.com/photo-1588180690208-757608cf133a?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw3fHxjaGVlc2UlMjBibG9ja3xlbnwwfHx8fDE3NTk0MTkwOTF8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "cheese block"
+    },
+    {
+      "id": "product-4",
+      "description": "A bunch of bananas",
+      "imageUrl": "https://images.unsplash.com/photo-1567789352758-9e3dc54b3ae3?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwzfHxiYW5hbmFzJTIwYnVuY2h8ZW58MHx8fHwxNzU5NDM2MTEyfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "bananas bunch"
+    },
+    {
+      "id": "product-5",
+      "description": "A carton of eggs",
+      "imageUrl": "https://images.unsplash.com/photo-1759082495730-2a5090278e7e?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxMHx8ZWdncyUyMGNhcnRvbnxlbnwwfHx8fDE3NTk0MzYxMTJ8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "eggs carton"
+    },
+    {
+      "id": "user-avatar-1",
+      "description": "User avatar",
+      "imageUrl": "https://images.unsplash.com/photo-1540569014015-19a7be504e3a?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwzfHxwZXJzb24lMjBwb3J0cmFpdHxlbnwwfHx8fDE3NTkzOTU3Nzd8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "person portrait"
+    },
+    {
+      "id": "user-avatar-2",
+      "description": "User avatar",
+      "imageUrl": "https://images.unsplash.com/photo-1593351799227-75df2026356b?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw5fHx3b21hbiUyMHBvcnRyYWl0fGVufDB8fHx8MTc1OTM5NjU1MXww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "woman portrait"
+    }
+  ]
 }

@@ -1,0 +1,43 @@
+export type User = {
+  id: string;
+  name: string;
+  email: string;
+  avatarUrl: string;
+  role: 'Admin' | 'Normal';
+  password?: string;
+};
+
+export type Category = {
+  id: string;
+  name: string;
+};
+
+export type Brand = {
+  id:string;
+  name: string;
+};
+
+export type Product = {
+  id: string;
+  name: string;
+  brand: Brand;
+  category: Category;
+  imageUrl?: string;
+};
+
+export type ListItem = {
+  id: string;
+  product: Product;
+  quantity: number;
+  notes?: string;
+  isCompleted: boolean;
+};
+
+export type ShoppingList = {
+  id: string;
+  name: string;
+  description: string;
+  ownerId: string;
+  items: ListItem[];
+  createdAt: string;
+};
