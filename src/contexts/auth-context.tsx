@@ -3,12 +3,13 @@
 import React, { createContext, useState, useEffect, useMemo, useCallback } from 'react';
 import type { User } from '@/lib/types';
 import { useFirebase, useUser } from '@/firebase';
-import { signInWithEmailAndPassword, signOut } from 'firebase/auth';
-import { doc, getDoc } from 'firebase/firestore';
+import { createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut } from 'firebase/auth';
+import { doc, getDoc, setDoc } from 'firebase/firestore';
 
 interface AuthContextType {
   user: User | null;
   login: (email: string, pass: string) => Promise<boolean>;
+  signup: (name: string, email: string, pass: string) => Promise<boolean>;
   logout: () => void;
   loading: boolean;
 }
@@ -66,6 +67,33 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   }, [auth]);
 
+  const signup = useCallback(async (name: string, email: string, pass: string): Promise<boolean> => {
+    if (!auth || !firestore) return false;
+    try {
+      setLoading(true);
+      const userCredential = await createUserWithEmailAndPassword(auth, email, pass);
+      const user = userCredential.user;
+
+      // Create user document in Firestore
+      const userDocRef = doc(firestore, "users", user.uid);
+      const newUser: User = {
+        id: user.uid,
+        name,
+        email,
+        role: 'Normal',
+        avatarUrl: `https://picsum.photos/seed/${user.uid}/100/100`,
+      };
+      await setDoc(userDocRef, newUser);
+      
+      // The onAuthStateChanged listener will pick up the new user and set the app user state
+      return true;
+    } catch (error) {
+      console.error("Firebase signup failed", error);
+      setLoading(false);
+      return false;
+    }
+  }, [auth, firestore]);
+
   const logout = useCallback(async () => {
     if (!auth) return;
     try {
@@ -78,10 +106,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const value = useMemo(() => ({ 
     user: appUser, 
-    login, 
+    login,
+    signup,
     logout, 
     loading 
-  }), [appUser, login, logout, loading]);
+  }), [appUser, login, signup, logout, loading]);
 
   return (
     <AuthContext.Provider value={value}>
