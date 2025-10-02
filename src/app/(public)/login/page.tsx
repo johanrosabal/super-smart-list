@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState } from 'react';
@@ -20,6 +21,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useLanguage } from '@/contexts/language-context';
 import LanguageSwitcher from '@/components/language-switcher';
 import { User } from '@/lib/types';
+import { Eye, EyeOff } from 'lucide-react';
 
 export default function LoginPage() {
   const router = useRouter();
@@ -27,6 +29,7 @@ export default function LoginPage() {
   const { toast } = useToast();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [isLoggingIn, setIsLoggingIn] = useState(false);
   const { dictionary } = useLanguage();
 
@@ -89,16 +92,29 @@ export default function LoginPage() {
               disabled={isLoggingIn}
             />
           </div>
-          <div id="password-field-group" className="grid gap-2">
+          <div id="password-field-group" className="grid gap-2 relative">
             <Label htmlFor="password">{dictionary.login.passwordLabel}</Label>
             <Input 
               id="password" 
-              type="password" 
+              type={showPassword ? "text" : "password"} 
               required 
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               disabled={isLoggingIn}
+              className="pr-10"
             />
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              className="absolute right-1 top-7 h-7 w-7 text-muted-foreground"
+              onClick={() => setShowPassword(!showPassword)}
+              disabled={isLoggingIn}
+              id="toggle-password-visibility"
+            >
+              {showPassword ? <EyeOff /> : <Eye />}
+              <span className="sr-only">Toggle password visibility</span>
+            </Button>
           </div>
         </CardContent>
         <CardFooter id="login-card-footer" className="flex flex-col gap-4">
