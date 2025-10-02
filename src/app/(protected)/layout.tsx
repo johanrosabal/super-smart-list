@@ -2,8 +2,9 @@
 
 import React, { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { useUser, useAuth as useFirebaseAuth } from '@/firebase';
+import { useAuth } from '@/hooks/use-auth'; // Changed from '@/firebase'
 import { signOut } from 'firebase/auth';
+import { useAuth as useFirebaseAuth } from '@/firebase'; // aliased for logout
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import {
@@ -43,8 +44,8 @@ export default function ProtectedLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const { user, isUserLoading } = useUser();
-  const auth = useFirebaseAuth();
+  const { user, loading: isUserLoading } = useAuth(); // Use app's auth context
+  const auth = useFirebaseAuth(); // Keep using firebase auth for signout
   const router = useRouter();
   const pathname = usePathname();
   const { dictionary } = useLanguage();
@@ -105,7 +106,6 @@ export default function ProtectedLayout({
               {link.label}
             </Link>
           ))}
-           {/* @ts-ignore */}
            {user.role === 'ADMIN' && (
              <>
               <p id="admin-nav-heading" className="px-3 py-4 text-xs font-semibold text-muted-foreground">{dictionary.layout.admin}</p>
@@ -161,7 +161,6 @@ export default function ProtectedLayout({
             <DropdownMenuTrigger asChild>
               <Button id="user-menu-trigger" variant="ghost" size="icon" className="rounded-full">
                 <Avatar className="h-8 w-8">
-                  {/* @ts-ignore */}
                   <AvatarImage src={user.avatarUrl} alt={user.displayName} />
                   <AvatarFallback>{user.email?.charAt(0).toUpperCase()}</AvatarFallback>
                 </Avatar>
@@ -181,7 +180,6 @@ export default function ProtectedLayout({
                <DropdownMenuItem id="user-menu-role" disabled>
                  <div className="flex justify-between items-center w-full">
                     <span>Role</span>
-                     {/* @ts-ignore */}
                     <Badge variant={user.role === 'ADMIN' ? "destructive" : "secondary"}>{user.role}</Badge>
                  </div>
               </DropdownMenuItem>
