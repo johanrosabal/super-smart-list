@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState } from 'react';
@@ -19,6 +20,7 @@ import { Logo } from "@/components/icons";
 import { useToast } from "@/hooks/use-toast";
 import { useLanguage } from '@/contexts/language-context';
 import LanguageSwitcher from '@/components/language-switcher';
+import { Eye, EyeOff } from 'lucide-react';
 
 export default function RegisterPage() {
   const router = useRouter();
@@ -33,6 +35,8 @@ export default function RegisterPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [isRegistering, setIsRegistering] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+
 
   const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -129,7 +133,7 @@ export default function RegisterPage() {
             />
           </div>
           <div id="email-field-group-register" className="grid gap-2">
-            <Label htmlFor="email">{dictionary.register.emailLabel}</Label>
+            <Label htmlFor="email-register">{dictionary.register.emailLabel}</Label>
             <Input
               id="email-register"
               type="email"
@@ -140,16 +144,29 @@ export default function RegisterPage() {
               disabled={isRegistering}
             />
           </div>
-          <div id="password-field-group-register" className="grid gap-2">
-            <Label htmlFor="password">{dictionary.register.passwordLabel}</Label>
+          <div id="password-field-group-register" className="grid gap-2 relative">
+            <Label htmlFor="password-register">{dictionary.register.passwordLabel}</Label>
             <Input
               id="password-register"
-              type="password"
+              type={showPassword ? "text" : "password"}
               required
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               disabled={isRegistering}
+               className="pr-10"
             />
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              className="absolute right-1 top-7 h-7 w-7 text-muted-foreground"
+              onClick={() => setShowPassword(!showPassword)}
+              disabled={isRegistering}
+              id="toggle-password-visibility-register"
+            >
+              {showPassword ? <EyeOff /> : <Eye />}
+              <span className="sr-only">Toggle password visibility</span>
+            </Button>
           </div>
         </CardContent>
         <CardFooter id="register-card-footer" className="flex flex-col gap-4">
