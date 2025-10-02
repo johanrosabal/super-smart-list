@@ -78,7 +78,7 @@ export default function ProtectedLayout({
   ];
 
   const adminLinks = [
-    { href: '/admin', label: dictionary.layout.admin, icon: Shield, id: 'nav-admin' },
+    { href: '/admin', label: dictionary.layout.dashboard, icon: Shield, id: 'nav-admin' },
     { href: '/admin/categories', label: dictionary.layout.categories, icon: Shapes, id: 'nav-admin-categories' },
     { href: '/admin/products', label: dictionary.layout.products, icon: Package, id: 'nav-admin-products' },
   ];
@@ -93,22 +93,25 @@ export default function ProtectedLayout({
       </div>
       <div id="nav-main-content" className="flex-1 overflow-auto py-2">
         <nav id="main-nav" className="grid items-start px-4 text-sm font-medium">
-          <p id="general-nav-heading" className="px-3 py-2 text-xs font-semibold text-muted-foreground">{dictionary.layout.general}</p>
-          {navLinks.map((link) => (
-            <Link
-              key={link.href}
-              href={link.href}
-              id={link.id}
-              className={`flex items-center gap-3 rounded-lg px-3 py-2 transition-all hover:text-primary ${pathname.startsWith(link.href) ? 'bg-accent text-primary' : 'text-muted-foreground'}`}
-            >
-              <link.icon className="h-4 w-4" />
-              {link.label}
-            </Link>
-          ))}
-           {user.role === 'ADMIN' && (
+           {user.role === 'ADMIN' ? (
              <>
-              <p id="admin-nav-heading" className="px-3 py-4 text-xs font-semibold text-muted-foreground">{dictionary.layout.admin}</p>
+              <p id="admin-nav-heading" className="px-3 py-2 text-xs font-semibold text-muted-foreground">{dictionary.layout.admin}</p>
               {adminLinks.map((link) => (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  id={link.id}
+                  className={`flex items-center gap-3 rounded-lg px-3 py-2 transition-all hover:text-primary ${pathname.startsWith(link.href) ? 'bg-accent text-primary' : 'text-muted-foreground'}`}
+                >
+                  <link.icon className="h-4 w-4" />
+                  {link.label}
+                </Link>
+              ))}
+            </>
+           ) : (
+            <>
+              <p id="general-nav-heading" className="px-3 py-2 text-xs font-semibold text-muted-foreground">{dictionary.layout.general}</p>
+              {navLinks.map((link) => (
                 <Link
                   key={link.href}
                   href={link.href}
