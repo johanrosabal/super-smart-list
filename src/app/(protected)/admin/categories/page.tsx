@@ -80,27 +80,27 @@ export default function CategoriesAdminPage() {
 
   return (
     <>
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-3xl font-bold font-headline">{dictionary.categories.manageTitle}</h1>
-          <p className="text-muted-foreground">{dictionary.categories.manageDescription}</p>
+      <div id="categories-header" className="flex items-center justify-between">
+        <div id="categories-title-section">
+          <h1 id="categories-title" className="text-3xl font-bold font-headline">{dictionary.categories.manageTitle}</h1>
+          <p id="categories-description" className="text-muted-foreground">{dictionary.categories.manageDescription}</p>
         </div>
         <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
           <DialogTrigger asChild>
-            <Button onClick={() => openDialog(null)}>
+            <Button id="add-category-button" onClick={() => openDialog(null)}>
               <PlusCircle className="mr-2 h-4 w-4" />
               {dictionary.categories.addCategoryButton}
             </Button>
           </DialogTrigger>
-          <DialogContent className="sm:max-w-[425px]">
-            <form onSubmit={handleAddOrUpdateCategory}>
-              <DialogHeader>
-                <DialogTitle className="font-headline">{currentCategory ? dictionary.categories.editCategoryTitle : dictionary.categories.addCategoryTitle}</DialogTitle>
-                <DialogDescription>
+          <DialogContent id="category-dialog" className="sm:max-w-[425px]">
+            <form id="category-form" onSubmit={handleAddOrUpdateCategory}>
+              <DialogHeader id="category-dialog-header">
+                <DialogTitle id="category-dialog-title" className="font-headline">{currentCategory ? dictionary.categories.editCategoryTitle : dictionary.categories.addCategoryTitle}</DialogTitle>
+                <DialogDescription id="category-dialog-description">
                   {currentCategory ? dictionary.categories.editCategoryDescription : dictionary.categories.addCategoryDescription}
                 </DialogDescription>
               </DialogHeader>
-              <div className="grid gap-4 py-4">
+              <div id="category-form-fields" className="grid gap-4 py-4">
                 <div className="grid grid-cols-4 items-center gap-4">
                   <Label htmlFor="name" className="text-right">
                     {dictionary.categories.nameLabel}
@@ -108,46 +108,46 @@ export default function CategoriesAdminPage() {
                   <Input id="name" name="name" defaultValue={currentCategory?.name || ''} className="col-span-3" required />
                 </div>
               </div>
-              <DialogFooter>
+              <DialogFooter id="category-dialog-footer">
                 <DialogClose asChild>
-                  <Button type="button" variant="secondary">{dictionary.common.cancel}</Button>
+                  <Button id="cancel-category-button" type="button" variant="secondary">{dictionary.common.cancel}</Button>
                 </DialogClose>
-                <Button type="submit">{dictionary.common.saveChanges}</Button>
+                <Button id="save-category-button" type="submit">{dictionary.common.saveChanges}</Button>
               </DialogFooter>
             </form>
           </DialogContent>
         </Dialog>
       </div>
 
-      <div className="border rounded-lg">
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>{dictionary.categories.categoryNameHeader}</TableHead>
-              <TableHead>ID</TableHead>
-              <TableHead className="text-right">{dictionary.common.actions}</TableHead>
+      <div id="categories-table-container" className="border rounded-lg">
+        <Table id="categories-table">
+          <TableHeader id="categories-table-header">
+            <TableRow id="categories-table-header-row">
+              <TableHead id="category-name-header">{dictionary.categories.categoryNameHeader}</TableHead>
+              <TableHead id="category-id-header">ID</TableHead>
+              <TableHead id="category-actions-header" className="text-right">{dictionary.common.actions}</TableHead>
             </TableRow>
           </TableHeader>
-          <TableBody>
+          <TableBody id="categories-table-body">
             {isLoading && <TableRow><TableCell colSpan={3}>{dictionary.common.loading}</TableCell></TableRow>}
             {categories && categories.map((category) => (
-              <TableRow key={category.id}>
+              <TableRow id={`category-row-${category.id}`} key={category.id}>
                 <TableCell className="font-medium">{category.name}</TableCell>
                 <TableCell className="text-muted-foreground">{category.id}</TableCell>
                 <TableCell className="text-right">
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
-                      <Button variant="ghost" className="h-8 w-8 p-0">
+                      <Button id={`category-actions-button-${category.id}`} variant="ghost" className="h-8 w-8 p-0">
                         <span className="sr-only">{dictionary.common.openMenu}</span>
                         <MoreHorizontal className="h-4 w-4" />
                       </Button>
                     </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end">
-                      <DropdownMenuItem onClick={() => openDialog(category)}>
+                    <DropdownMenuContent id={`category-actions-content-${category.id}`} align="end">
+                      <DropdownMenuItem id={`edit-category-item-${category.id}`} onClick={() => openDialog(category)}>
                         <Edit className="mr-2 h-4 w-4" />
                         {dictionary.common.edit}
                       </DropdownMenuItem>
-                      <DropdownMenuItem className="text-red-600" onClick={() => handleDeleteCategory(category.id)}>
+                      <DropdownMenuItem id={`delete-category-item-${category.id}`} className="text-red-600" onClick={() => handleDeleteCategory(category.id)}>
                         <Trash2 className="mr-2 h-4 w-4" />
                         {dictionary.common.delete}
                       </DropdownMenuItem>

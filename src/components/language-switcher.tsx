@@ -7,8 +7,9 @@ export default function LanguageSwitcher() {
   const { language, setLanguage } = useLanguage();
 
   return (
-    <div className="flex gap-2">
+    <div id="language-switcher" className="flex gap-2">
       <Button
+        id="language-button-en"
         variant={language === 'en' ? 'secondary' : 'ghost'}
         size="sm"
         onClick={() => setLanguage('en')}
@@ -16,6 +17,7 @@ export default function LanguageSwitcher() {
         English
       </Button>
       <Button
+        id="language-button-es"
         variant={language === 'es' ? 'secondary' : 'ghost'}
         size="sm"
         onClick={() => setLanguage('es')}

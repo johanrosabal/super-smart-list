@@ -59,19 +59,19 @@ export default function RegisterPage() {
   };
 
   return (
-    <Card className="w-full max-w-sm">
-      <form onSubmit={handleRegister}>
-        <CardHeader className="text-center">
-          <div className="flex justify-center items-center gap-2 mb-4">
-            <Logo className="h-8 w-8 text-primary" />
-            <h1 className="text-2xl font-headline font-bold">{dictionary.appName}</h1>
+    <Card id="register-card" className="w-full max-w-sm">
+      <form id="register-form" onSubmit={handleRegister}>
+        <CardHeader id="register-card-header" className="text-center">
+          <div id="register-logo-container" className="flex justify-center items-center gap-2 mb-4">
+            <Logo id="register-logo" className="h-8 w-8 text-primary" />
+            <h1 id="register-app-name" className="text-2xl font-headline font-bold">{dictionary.appName}</h1>
           </div>
-          <CardTitle className="font-headline text-2xl">{dictionary.register.title}</CardTitle>
-          <CardDescription>{dictionary.register.description}</CardDescription>
+          <CardTitle id="register-title" className="font-headline text-2xl">{dictionary.register.title}</CardTitle>
+          <CardDescription id="register-description">{dictionary.register.description}</CardDescription>
         </CardHeader>
-        <CardContent className="grid gap-4">
+        <CardContent id="register-card-content" className="grid gap-4">
           <div className="grid grid-cols-2 gap-4">
-            <div className="grid gap-2">
+            <div id="firstName-field-group" className="grid gap-2">
               <Label htmlFor="firstName">{dictionary.register.firstNameLabel}</Label>
               <Input
                 id="firstName"
@@ -83,7 +83,7 @@ export default function RegisterPage() {
                 disabled={isRegistering}
               />
             </div>
-            <div className="grid gap-2">
+            <div id="lastName-field-group" className="grid gap-2">
               <Label htmlFor="lastName">{dictionary.register.lastNameLabel}</Label>
               <Input
                 id="lastName"
@@ -96,7 +96,7 @@ export default function RegisterPage() {
               />
             </div>
           </div>
-          <div className="grid gap-2">
+          <div id="secondLastName-field-group" className="grid gap-2">
             <Label htmlFor="secondLastName">{dictionary.register.secondLastNameLabel}</Label>
             <Input
               id="secondLastName"
@@ -107,7 +107,7 @@ export default function RegisterPage() {
               disabled={isRegistering}
             />
           </div>
-          <div className="grid gap-2">
+          <div id="phoneNumber-field-group" className="grid gap-2">
             <Label htmlFor="phoneNumber">{dictionary.register.phoneNumberLabel}</Label>
             <Input
               id="phoneNumber"
@@ -118,7 +118,7 @@ export default function RegisterPage() {
               disabled={isRegistering}
             />
           </div>
-          <div className="grid gap-2">
+          <div id="birthDate-field-group" className="grid gap-2">
             <Label htmlFor="birthDate">{dictionary.register.birthDateLabel}</Label>
             <Input
               id="birthDate"
@@ -128,10 +128,10 @@ export default function RegisterPage() {
               disabled={isRegistering}
             />
           </div>
-          <div className="grid gap-2">
+          <div id="email-field-group-register" className="grid gap-2">
             <Label htmlFor="email">{dictionary.register.emailLabel}</Label>
             <Input
-              id="email"
+              id="email-register"
               type="email"
               placeholder="m@example.com"
               required
@@ -140,10 +140,10 @@ export default function RegisterPage() {
               disabled={isRegistering}
             />
           </div>
-          <div className="grid gap-2">
+          <div id="password-field-group-register" className="grid gap-2">
             <Label htmlFor="password">{dictionary.register.passwordLabel}</Label>
             <Input
-              id="password"
+              id="password-register"
               type="password"
               required
               value={password}
@@ -152,17 +152,17 @@ export default function RegisterPage() {
             />
           </div>
         </CardContent>
-        <CardFooter className="flex flex-col gap-4">
-          <Button type="submit" className="w-full" disabled={isRegistering}>
+        <CardFooter id="register-card-footer" className="flex flex-col gap-4">
+          <Button id="register-button" type="submit" className="w-full" disabled={isRegistering}>
             {isRegistering ? dictionary.register.creatingAccountButton : dictionary.register.createAccountButton}
           </Button>
-           <div className="mt-4 text-center text-sm">
+           <div id="login-link-container" className="mt-4 text-center text-sm">
             {dictionary.register.alreadyHaveAccount}{" "}
-            <Link href="/login" className="underline">
+            <Link href="/login" id="login-link" className="underline">
               {dictionary.register.loginLink}
             </Link>
           </div>
-          <div className="mt-4">
+          <div id="language-switcher-container-register" className="mt-4">
              <LanguageSwitcher />
           </div>
         </CardFooter>

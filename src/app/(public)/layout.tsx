@@ -4,7 +4,7 @@ export default function PublicLayout({
   children: React.ReactNode;
 }) {
   return (
-    <div className="flex min-h-screen items-center justify-center p-4">
+    <div id="public-layout" className="flex min-h-screen items-center justify-center p-4">
       {children}
     </div>
   );
