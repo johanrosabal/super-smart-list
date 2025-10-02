@@ -55,38 +55,12 @@ export default function ProtectedLayout({
     if (!loading && !user) {
       router.push('/login');
     }
-    if (!loading && user?.role === 'ADMIN' && !pathname.startsWith('/admin')) {
-      router.replace('/admin');
-    }
-  }, [user, loading, router, pathname]);
-  
+  }, [user, loading, router]);
+
   const handleLogout = async () => {
     await signOut(auth);
     router.push('/login');
   };
-
-  if (loading || !user) {
-    return (
-       <div id="loading-screen" className="flex h-screen w-screen items-center justify-center">
-          <div className="flex flex-col items-center gap-4">
-            <Logo id="loading-logo" className="h-12 w-12 animate-pulse" />
-            <Skeleton id="loading-skeleton" className="h-4 w-48" />
-          </div>
-      </div>
-    );
-  }
-
-  // Specific loading state for admin redirection
-  if (user.role === 'ADMIN' && !pathname.startsWith('/admin')) {
-     return (
-      <div id="admin-redirecting-screen" className="flex h-screen w-full items-center justify-center">
-        <div className="flex flex-col items-center gap-4">
-          <Shield className="h-12 w-12 animate-pulse text-primary" />
-          <p className="text-muted-foreground">Redirecting to admin dashboard...</p>
-        </div>
-      </div>
-    );
-  }
 
   const navLinks = [
     { href: '/dashboard', label: dictionary.layout.dashboard, icon: LayoutGrid, id: 'nav-dashboard' },
@@ -109,7 +83,7 @@ export default function ProtectedLayout({
       </div>
       <div id="nav-main-content" className="flex-1 overflow-auto py-2">
         <nav id="main-nav" className="grid items-start px-4 text-sm font-medium">
-           {user.role === 'ADMIN' ? (
+           {user?.role === 'ADMIN' ? (
              <>
               <p id="admin-nav-heading" className="px-3 py-2 text-xs font-semibold text-muted-foreground">{dictionary.layout.admin}</p>
               {adminLinks.map((link) => (
@@ -144,6 +118,31 @@ export default function ProtectedLayout({
       </div>
     </>
   );
+  
+  if (loading || !user) {
+    return (
+       <div id="loading-screen" className="flex h-screen w-screen items-center justify-center">
+          <div className="flex flex-col items-center gap-4">
+            <Logo id="loading-logo" className="h-12 w-12 animate-pulse" />
+            <Skeleton id="loading-skeleton" className="h-4 w-48" />
+          </div>
+      </div>
+    );
+  }
+
+  // If user is ADMIN and not on an admin route, redirect them.
+  if (user.role === 'ADMIN' && !pathname.startsWith('/admin')) {
+     router.replace('/admin');
+     return (
+      <div id="admin-redirecting-screen" className="flex h-screen w-full items-center justify-center">
+        <div className="flex flex-col items-center gap-4">
+          <Shield className="h-12 w-12 animate-pulse text-primary" />
+          <p className="text-muted-foreground">Redirecting to admin dashboard...</p>
+        </div>
+      </div>
+    );
+  }
+
 
   return (
     <div id="protected-layout" className="grid min-h-screen w-full lg:grid-cols-[280px_1fr]">
@@ -219,3 +218,4 @@ export default function ProtectedLayout({
     </div>
   );
 }
+
