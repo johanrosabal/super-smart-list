@@ -5,6 +5,8 @@ export type User = {
   avatarUrl: string;
   role: 'Admin' | 'Normal';
   password?: string;
+  uid?: string;
+  displayName?: string;
 };
 
 export type Category = {

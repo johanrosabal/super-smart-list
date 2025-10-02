@@ -29,11 +29,18 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { MoreHorizontal, PlusCircle, Trash2, Edit } from "lucide-react";
-import { categories as initialCategories, Category } from "@/lib/data";
 import { useToast } from "@/hooks/use-toast";
+import { useCollection, useFirestore, useMemoFirebase } from "@/firebase";
+import { addDocumentNonBlocking, deleteDocumentNonBlocking, updateDocumentNonBlocking } from "@/firebase/non-blocking-updates";
+import { collection, doc } from "firebase/firestore";
+import type { Category } from "@/lib/types";
+
 
 export default function CategoriesAdminPage() {
-  const [categories, setCategories] = useState<Category[]>(initialCategories);
+  const firestore = useFirestore();
+  const categoriesRef = useMemoFirebase(() => collection(firestore, 'categories'), [firestore]);
+  const { data: categories, isLoading } = useCollection<Category>(categoriesRef);
+  
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [currentCategory, setCurrentCategory] = useState<Category | null>(null);
   const { toast } = useToast();
@@ -43,14 +50,14 @@ export default function CategoriesAdminPage() {
     const formData = new FormData(e.currentTarget);
     const name = formData.get("name") as string;
     
-    if (currentCategory) {
+    if (currentCategory && currentCategory.id) {
       // Update
-      setCategories(categories.map(c => c.id === currentCategory.id ? { ...c, name } : c));
+      const categoryDocRef = doc(firestore, 'categories', currentCategory.id);
+      updateDocumentNonBlocking(categoryDocRef, { name });
       toast({ title: "Category Updated", description: `"${name}" has been updated.` });
     } else {
       // Add
-      const newCategory: Category = { id: `cat-${Date.now()}`, name };
-      setCategories([...categories, newCategory]);
+      addDocumentNonBlocking(collection(firestore, 'categories'), { name });
       toast({ title: "Category Added", description: `"${name}" has been added.` });
     }
     
@@ -59,7 +66,8 @@ export default function CategoriesAdminPage() {
   };
 
   const handleDeleteCategory = (id: string) => {
-    setCategories(categories.filter(c => c.id !== id));
+    const categoryDocRef = doc(firestore, 'categories', id);
+    deleteDocumentNonBlocking(categoryDocRef);
     toast({ title: "Category Deleted", description: "The category has been removed." });
   };
 
@@ -119,7 +127,8 @@ export default function CategoriesAdminPage() {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {categories.map((category) => (
+            {isLoading && <TableRow><TableCell colSpan={3}>Loading...</TableCell></TableRow>}
+            {categories && categories.map((category) => (
               <TableRow key={category.id}>
                 <TableCell className="font-medium">{category.name}</TableCell>
                 <TableCell className="text-muted-foreground">{category.id}</TableCell>

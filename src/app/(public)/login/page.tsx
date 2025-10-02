@@ -23,10 +23,13 @@ export default function LoginPage() {
   const { toast } = useToast();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [isLoggingIn, setIsLoggingIn] = useState(false);
 
-  const handleLogin = (e: React.FormEvent) => {
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (login(email, password)) {
+    setIsLoggingIn(true);
+    const success = await login(email, password);
+    if (success) {
       router.push('/dashboard');
     } else {
       toast({
@@ -35,18 +38,25 @@ export default function LoginPage() {
         description: "Invalid email or password. Please try again.",
       });
     }
+    setIsLoggingIn(false);
   };
   
-  const handleDemoLogin = (role: 'Admin' | 'Normal') => {
-    if (role === 'Admin') {
-      if(login('admin@example.com', 'adminpassword')) {
-        router.push('/dashboard');
-      }
+  const handleDemoLogin = async (role: 'Admin' | 'Normal') => {
+    setIsLoggingIn(true);
+    const demoEmail = role === 'Admin' ? 'admin@example.com' : 'user@example.com';
+    const demoPassword = role === 'Admin' ? 'adminpassword' : 'userpassword';
+    
+    const success = await login(demoEmail, demoPassword);
+    if (success) {
+      router.push('/dashboard');
     } else {
-       if(login('user@example.com', 'userpassword')) {
-        router.push('/dashboard');
-      }
+       toast({
+        variant: "destructive",
+        title: "Demo Login Failed",
+        description: "Could not log in with demo credentials.",
+      });
     }
+    setIsLoggingIn(false);
   };
 
 
@@ -71,6 +81,7 @@ export default function LoginPage() {
               required 
               value={email}
               onChange={(e) => setEmail(e.target.value)}
+              disabled={isLoggingIn}
             />
           </div>
           <div className="grid gap-2">
@@ -81,11 +92,14 @@ export default function LoginPage() {
               required 
               value={password}
               onChange={(e) => setPassword(e.target.value)}
+              disabled={isLoggingIn}
             />
           </div>
         </CardContent>
         <CardFooter className="flex flex-col gap-4">
-          <Button type="submit" className="w-full">Login</Button>
+          <Button type="submit" className="w-full" disabled={isLoggingIn}>
+            {isLoggingIn ? 'Logging in...' : 'Login'}
+          </Button>
           <div className="relative w-full">
             <div className="absolute inset-0 flex items-center">
               <span className="w-full border-t" />
@@ -97,8 +111,8 @@ export default function LoginPage() {
             </div>
           </div>
           <div className="grid grid-cols-2 gap-4 w-full">
-            <Button variant="outline" onClick={() => handleDemoLogin('Normal')}>Demo User</Button>
-            <Button variant="outline" onClick={() => handleDemoLogin('Admin')}>Demo Admin</Button>
+            <Button variant="outline" onClick={() => handleDemoLogin('Normal')} disabled={isLoggingIn}>Demo User</Button>
+            <Button variant="outline" onClick={() => handleDemoLogin('Admin')} disabled={isLoggingIn}>Demo Admin</Button>
           </div>
         </CardFooter>
       </form>
