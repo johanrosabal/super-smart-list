@@ -92,5 +92,10 @@
         "categoryAddedDescription": "has been added.",
         "categoryDeletedTitle": "Category Deleted",
         "categoryDeletedDescription": "The category has been removed."
+    },
+    "admin": {
+        "description": "Manage your application's data and settings.",
+        "categoriesDescription": "Add, edit, and remove item categories.",
+        "productsDescription": "View and manage all products."
     }
 }
