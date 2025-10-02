@@ -104,7 +104,7 @@ export default function ProtectedLayout({
             </Link>
           ))}
            {/* @ts-ignore */}
-           {user.role === 'Admin' && (
+           {user.role === 'ADMIN' && (
              <>
               <p className="px-3 py-4 text-xs font-semibold text-muted-foreground">{dictionary.layout.admin}</p>
               {adminLinks.map((link) => (

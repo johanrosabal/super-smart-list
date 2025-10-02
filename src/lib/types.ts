@@ -3,7 +3,7 @@ export type User = {
   name: string;
   email: string;
   avatarUrl: string;
-  role: 'Admin' | 'Normal';
+  role: 'ADMIN' | 'NORMAL';
   password?: string;
   uid?: string;
   displayName?: string;

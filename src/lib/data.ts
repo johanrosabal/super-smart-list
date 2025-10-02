@@ -1,8 +1,8 @@
 import type { User, Category, Brand, Product, ShoppingList } from './types';
 
 export const users: User[] = [
-  { id: 'user-1', name: 'Admin User', email: 'admin@example.com', password: 'adminpassword', avatarUrl: 'https://picsum.photos/seed/201/100/100', role: 'Admin' },
-  { id: 'user-2', name: 'Normal User', email: 'user@example.com', password: 'userpassword', avatarUrl: 'https://picsum.photos/seed/202/100/100', role: 'Normal' },
+  { id: 'user-1', name: 'Admin User', email: 'admin@example.com', password: 'adminpassword', avatarUrl: 'https://picsum.photos/seed/201/100/100', role: 'ADMIN', firstName: 'Admin', lastName: 'User' },
+  { id: 'user-2', name: 'Normal User', email: 'user@example.com', password: 'userpassword', avatarUrl: 'https://picsum.photos/seed/202/100/100', role: 'NORMAL', firstName: 'Normal', lastName: 'User' },
 ];
 
 export let categories: Category[] = [

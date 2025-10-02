@@ -19,6 +19,7 @@ import { Logo } from "@/components/icons";
 import { useToast } from "@/hooks/use-toast";
 import { useLanguage } from '@/contexts/language-context';
 import LanguageSwitcher from '@/components/language-switcher';
+import { User } from '@/lib/types';
 
 export default function LoginPage() {
   const router = useRouter();
@@ -45,10 +46,10 @@ export default function LoginPage() {
     setIsLoggingIn(false);
   };
   
-  const handleDemoLogin = async (role: 'Admin' | 'Normal') => {
+  const handleDemoLogin = async (role: User['role']) => {
     setIsLoggingIn(true);
-    const demoEmail = role === 'Admin' ? 'admin@example.com' : 'user@example.com';
-    const demoPassword = role === 'Admin' ? 'adminpassword' : 'userpassword';
+    const demoEmail = role === 'ADMIN' ? 'admin@example.com' : 'user@example.com';
+    const demoPassword = role === 'ADMIN' ? 'adminpassword' : 'userpassword';
     
     const success = await login(demoEmail, demoPassword);
     if (success) {
@@ -121,8 +122,8 @@ export default function LoginPage() {
             </div>
           </div>
           <div className="grid grid-cols-2 gap-4 w-full">
-            <Button variant="outline" onClick={() => handleDemoLogin('Normal')} disabled={isLoggingIn}>{dictionary.login.demoUserButton}</Button>
-            <Button variant="outline" onClick={() => handleDemoLogin('Admin')} disabled={isLoggingIn}>{dictionary.login.demoAdminButton}</Button>
+            <Button variant="outline" onClick={() => handleDemoLogin('NORMAL')} disabled={isLoggingIn}>{dictionary.login.demoUserButton}</Button>
+            <Button variant="outline" onClick={() => handleDemoLogin('ADMIN')} disabled={isLoggingIn}>{dictionary.login.demoAdminButton}</Button>
           </div>
           <div className="mt-4">
              <LanguageSwitcher />

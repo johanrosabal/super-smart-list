@@ -93,7 +93,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         secondLastName,
         phoneNumber,
         birthDate,
-        role: 'Normal',
+        role: 'NORMAL',
         avatarUrl: `https://picsum.photos/seed/${user.uid}/100/100`,
       };
       await setDoc(userDocRef, newUser);
