@@ -36,6 +36,7 @@ import { usePathname } from 'next/navigation';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useLanguage } from '@/contexts/language-context';
 import LanguageSwitcher from '@/components/language-switcher';
+import { Badge } from '@/components/ui/badge';
 
 export default function ProtectedLayout({
   children,
@@ -168,7 +169,22 @@ export default function ProtectedLayout({
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent id="user-menu-content" align="end">
-              <DropdownMenuLabel id="user-menu-label">{dictionary.layout.myAccount}</DropdownMenuLabel>
+              <DropdownMenuLabel id="user-menu-label" className="font-normal">
+                <div className="flex flex-col space-y-1">
+                  <p className="text-sm font-medium leading-none">{user.displayName || user.email}</p>
+                  <p className="text-xs leading-none text-muted-foreground">
+                    {user.email}
+                  </p>
+                </div>
+              </DropdownMenuLabel>
+              <DropdownMenuSeparator />
+               <DropdownMenuItem id="user-menu-role" disabled>
+                 <div className="flex justify-between items-center w-full">
+                    <span>Role</span>
+                     {/* @ts-ignore */}
+                    <Badge variant={user.role === 'ADMIN' ? "destructive" : "secondary"}>{user.role}</Badge>
+                 </div>
+              </DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuItem id="user-menu-profile"><UserIcon className="mr-2 h-4 w-4" /> {dictionary.layout.profile}</DropdownMenuItem>
               <DropdownMenuItem id="user-menu-settings"><Settings className="mr-2 h-4 w-4" /> {dictionary.layout.settings}</DropdownMenuItem>
