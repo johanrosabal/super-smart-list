@@ -1,8 +1,9 @@
+
 "use client";
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { useLanguage } from "@/contexts/language-context";
-import { Package, Shield, Shapes } from "lucide-react";
+import { Package, Shapes } from "lucide-react";
 import Link from "next/link";
 
 export default function AdminDashboardPage() {
