@@ -38,7 +38,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const { data: appUser, isLoading: isUserDocLoading } = useDoc<User>(userDocRef);
 
-  const loading = isAuthLoading || isUserDocLoading;
+  const loading = isAuthLoading || (!!firebaseUser && isUserDocLoading);
 
   const login = useCallback(async (email: string, pass: string): Promise<boolean> => {
     if (!auth) return false;
