@@ -52,7 +52,6 @@ export default function ProtectedLayout({
   const { dictionary } = useLanguage();
 
   useEffect(() => {
-    // If loading is finished and there's no user, redirect to login.
     if (!loading && !user) {
       router.replace('/login');
     }
@@ -134,14 +133,7 @@ export default function ProtectedLayout({
   }
   
   if (!user) {
-    return (
-       <div id="redirecting-to-login-screen" className="flex h-screen w-screen items-center justify-center">
-          <div className="flex flex-col items-center gap-4">
-            <Logo id="redirect-logo" className="h-12 w-12 animate-pulse" />
-            <p className="text-muted-foreground">Redirecting to login...</p>
-          </div>
-      </div>
-    );
+    return null; // Don't render anything, the useEffect will handle the redirect
   }
   
   if (user.role === 'ADMIN' && !pathname.startsWith('/admin')) {

@@ -22,7 +22,7 @@ type SignupData = {
 interface AuthContextType {
   user: User | null;
   login: (email: string, pass: string) => Promise<void>;
-  signup: (data: SignupData) => Promise<boolean>;
+  signup: (data: SignupData) => Promise<void>;
   logout: () => void;
   loading: boolean;
 }
@@ -51,8 +51,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     initiateEmailSignIn(auth, email, pass);
   }, [auth]);
 
-  const signup = useCallback(async (data: SignupData): Promise<boolean> => {
-    if (!auth || !firestore) return false;
+  const signup = useCallback(async (data: SignupData): Promise<void> => {
+    if (!auth || !firestore) {
+      console.error("Auth or Firestore service not available");
+      throw new Error("Auth service not ready");
+    }
     const { email, password, firstName, lastName, secondLastName, phoneNumber, birthDate } = data;
     
     try {
@@ -68,21 +71,21 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           secondLastName,
           phoneNumber,
           birthDate,
-          role: 'ADMIN',
+          role: 'NORMAL',
           avatarUrl: `https://picsum.photos/seed/${user.uid}/100/100`,
         };
         await setDoc(userDocRef, newUser);
-        
-        return true;
       } catch (firestoreError) {
         console.error("Firestore user creation failed, deleting auth user.", firestoreError);
         // If creating the Firestore document fails, delete the auth user to prevent orphans.
         await deleteUser(user);
-        return false;
+        // Re-throw the error to be caught by the calling function
+        throw firestoreError;
       }
     } catch (error) {
       console.error("Firebase signup failed", error);
-      return false;
+      // Re-throw the error so the UI can handle it
+      throw error;
     }
   }, [auth, firestore]);
 

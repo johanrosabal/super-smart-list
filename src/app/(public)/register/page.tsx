@@ -41,25 +41,25 @@ export default function RegisterPage() {
   const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsRegistering(true);
-    const success = await signup({
-      firstName,
-      lastName,
-      secondLastName,
-      phoneNumber,
-      birthDate,
-      email,
-      password,
-    });
-    if (success) {
+    try {
+      await signup({
+        firstName,
+        lastName,
+        secondLastName,
+        phoneNumber,
+        birthDate,
+        email,
+        password,
+      });
       router.push('/dashboard');
-    } else {
+    } catch (error) {
       toast({
         variant: "destructive",
         title: dictionary.register.registrationFailedTitle,
         description: dictionary.register.registrationFailedDescription,
       });
+      setIsRegistering(false);
     }
-    setIsRegistering(false);
   };
 
   return (
