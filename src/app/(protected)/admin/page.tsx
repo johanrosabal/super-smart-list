@@ -2,7 +2,7 @@
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { useLanguage } from "@/contexts/language-context";
-import { Shield } from "lucide-react";
+import { Package, Shield, Shapes } from "lucide-react";
 import Link from "next/link";
 
 export default function AdminDashboardPage() {
@@ -24,7 +24,7 @@ export default function AdminDashboardPage() {
                             <CardTitle id="manage-categories-card-title" className="text-sm font-medium font-headline">
                                 {dictionary.layout.categories}
                             </CardTitle>
-                            <Shield className="h-4 w-4 text-muted-foreground" />
+                            <Shapes className="h-4 w-4 text-muted-foreground" />
                         </CardHeader>
                         <CardContent id="manage-categories-card-content">
                             <p id="manage-categories-card-description" className="text-xs text-muted-foreground">
@@ -39,7 +39,7 @@ export default function AdminDashboardPage() {
                             <CardTitle id="manage-products-card-title" className="text-sm font-medium font-headline">
                                 {dictionary.layout.products}
                             </CardTitle>
-                            <Shield className="h-4 w-4 text-muted-foreground" />
+                            <Package className="h-4 w-4 text-muted-foreground" />
                         </CardHeader>
                         <CardContent id="manage-products-card-content">
                              <p id="manage-products-card-description" className="text-xs text-muted-foreground">
