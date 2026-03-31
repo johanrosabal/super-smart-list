@@ -35,7 +35,6 @@ import {
 } from "lucide-react";
 import Link from 'next/link';
 import { Logo } from '@/components/icons';
-import { Skeleton } from '@/components/ui/skeleton';
 import { useLanguage } from '@/contexts/language-context';
 import LanguageSwitcher from '@/components/language-switcher';
 import { Badge } from '@/components/ui/badge';
@@ -52,10 +51,18 @@ export default function ProtectedLayout({
   const { dictionary } = useLanguage();
 
   useEffect(() => {
-    if (!loading && !user) {
+    if (loading) return;
+
+    if (!user) {
       router.replace('/login');
+      return;
     }
-  }, [user, loading, router]);
+
+    // Redirect admins to the admin dashboard if they are not already there
+    if (user.role === 'ADMIN' && !pathname.startsWith('/admin')) {
+      router.replace('/admin');
+    }
+  }, [user, loading, router, pathname]);
 
 
   const handleLogout = async () => {
@@ -133,11 +140,10 @@ export default function ProtectedLayout({
   }
   
   if (!user) {
-    return null; // Don't render anything, the useEffect will handle the redirect
+    return null;
   }
   
   if (user.role === 'ADMIN' && !pathname.startsWith('/admin')) {
-     router.replace('/admin');
      return (
       <div id="admin-redirecting-screen" className="flex h-screen w-full items-center justify-center">
         <div className="flex flex-col items-center gap-4">
@@ -176,7 +182,6 @@ export default function ProtectedLayout({
           </Sheet>
           
           <div id="header-content" className="w-full flex-1">
-            {/* Can add breadcrumbs or search here */}
           </div>
           <LanguageSwitcher />
           <DropdownMenu>
