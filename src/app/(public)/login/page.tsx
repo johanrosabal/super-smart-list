@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState, useEffect } from 'react';
@@ -46,8 +45,7 @@ export default function LoginPage() {
     setIsLoggingIn(true);
     try {
       await login(email, password);
-      // Don't push here. Let the useEffect handle it.
-    } catch (error) {
+    } catch (error: any) {
        toast({
         variant: "destructive",
         title: dictionary.login.loginFailedTitle,
@@ -64,7 +62,7 @@ export default function LoginPage() {
     
     try {
       await login(demoEmail, demoPassword);
-    } catch (error) {
+    } catch (error: any) {
        toast({
         variant: "destructive",
         title: dictionary.login.demoLoginFailedTitle,

@@ -87,12 +87,7 @@ export function initiateEmailSignUp(authInstance: Auth, email: string, password:
   createUserWithEmailAndPassword(authInstance, email, password);
 }
 
-export function initiateEmailSignIn(authInstance: Auth, email: string, password: string): void {
-  signInWithEmailAndPassword(authInstance, email, password).catch(error => {
-    // While onAuthStateChanged is the source of truth, we can still catch
-    // immediate errors like invalid password here to provide quick feedback.
-    console.error("Sign-in function error:", error);
-    // Optionally emit a more specific, non-permission error event
-    // errorEmitter.emit('auth-error', { message: 'Invalid email or password' });
-  });
+export async function initiateEmailSignIn(authInstance: Auth, email: string, password: string): Promise<void> {
+  // No catch here, let the caller handle it.
+  await signInWithEmailAndPassword(authInstance, email, password);
 }
