@@ -84,9 +84,8 @@ export default function ProductsAdminPage() {
   const handleTranslate = async (source: 'en' | 'es') => {
     const textToTranslate = source === 'es' ? nameEs : nameEn;
     const targetLang = source === 'es' ? 'en' : 'es';
-    const targetFieldEmpty = targetLang === 'en' ? !nameEn : !nameEs;
 
-    if (!textToTranslate || !targetFieldEmpty) return;
+    if (!textToTranslate) return;
     
     setIsTranslating(true);
     try {
