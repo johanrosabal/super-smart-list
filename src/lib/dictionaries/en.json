@@ -1,3 +1,4 @@
+
 {
     "appName": "Super Smart List",
     "common": {
@@ -69,15 +70,21 @@
     },
     "dashboard": {
         "welcome": "Welcome back",
-        "description": "Here's a look at your shopping lists.",
+        "description": "Monitor and manage your shopping activity.",
         "createNewList": "Create New List",
         "loadingLists": "Loading lists...",
         "created": "Created",
         "items": "Items",
         "completed": "completed",
-        "noListsTitle": "No lists yet!",
-        "noListsDescription": "Get started by creating your first shopping list.",
-        "createAList": "Create a List"
+        "noListsTitle": "Start your journey",
+        "noListsDescription": "Organize your shopping by creating your first list today.",
+        "createAList": "Create a List",
+        "stats": {
+            "totalLists": "Total Lists",
+            "activeItems": "Active Items",
+            "completion": "Completion Rate",
+            "recentLists": "Your Recent Lists"
+        }
     },
     "categories": {
         "manageTitle": "Manage Categories",

@@ -1,3 +1,4 @@
+
 {
     "appName": "Super Lista Inteligente",
     "common": {
@@ -68,16 +69,22 @@
         "products": "Productos"
     },
     "dashboard": {
-        "welcome": "¡Bienvenido de nuevo",
-        "description": "Aquí tienes un vistazo a tus listas de compras.",
+        "welcome": "Bienvenido de nuevo",
+        "description": "Supervisa y gestiona tu actividad de compras.",
         "createNewList": "Crear Nueva Lista",
         "loadingLists": "Cargando listas...",
         "created": "Creado",
         "items": "Artículos",
         "completed": "completados",
-        "noListsTitle": "¡Aún no hay listas!",
-        "noListsDescription": "Empieza creando tu primera lista de compras.",
-        "createAList": "Crear una Lista"
+        "noListsTitle": "Comienza tu viaje",
+        "noListsDescription": "Organiza tus compras creando tu primera lista hoy mismo.",
+        "createAList": "Crear una Lista",
+        "stats": {
+            "totalLists": "Listas Totales",
+            "activeItems": "Artículos Activos",
+            "completion": "Tasa de Completado",
+            "recentLists": "Tus Listas Recientes"
+        }
     },
     "categories": {
         "manageTitle": "Gestionar Categorías",
@@ -100,7 +107,7 @@
         "manageTitle": "Gestionar Productos",
         "manageDescription": "Añade, edita o elimina productos.",
         "addProductButton": "Añadir Producto",
-        "editProductTitle": "Editar Producto",
+        "editCategoryTitle": "Editar Producto",
         "addProductTitle": "Añadir Producto",
         "editProductDescription": "Actualiza los detalles del producto en ambos idiomas.",
         "addProductDescription": "Introduce los detalles para el nuevo producto.",
