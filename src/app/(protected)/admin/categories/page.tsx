@@ -28,7 +28,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { MoreHorizontal, PlusCircle, Trash2, Edit, Loader2 } from "lucide-react";
+import { MoreHorizontal, PlusCircle, Trash2, Edit, Loader2, Languages } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useCollection, useFirestore, useMemoFirebase, addDocumentNonBlocking, updateDocumentNonBlocking, deleteDocumentNonBlocking } from "@/firebase";
 import { collection, doc } from "firebase/firestore";
@@ -68,6 +68,17 @@ export default function CategoriesAdminPage() {
     setIsTranslating(true);
     try {
       const result = await translateText({ text: value, targetLang });
+      
+      // Si la IA devolvió el mismo texto, probablemente hubo un error de cuota manejado
+      if (result.translatedText === value) {
+        toast({
+          variant: "destructive",
+          title: "Traducción limitada",
+          description: "Se ha alcanzado el límite de cuota de la IA. Por favor, ingresa el nombre manualmente o intenta de nuevo más tarde.",
+        });
+        return;
+      }
+
       if (targetLang === 'en') {
         setNameEn(result.translatedText);
       } else {
@@ -75,6 +86,11 @@ export default function CategoriesAdminPage() {
       }
     } catch (error) {
       console.error("Translation error:", error);
+      toast({
+        variant: "destructive",
+        title: "Error de traducción",
+        description: "No se pudo realizar la traducción automática en este momento.",
+      });
     } finally {
       setIsTranslating(false);
     }

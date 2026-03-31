@@ -2,6 +2,7 @@
 /**
  * @fileOverview Flow de Genkit para traducción bidireccional (español <-> inglés).
  * Optimizado para nombres de productos y categorías de supermercado.
+ * Incluye manejo de errores para límites de cuota (429).
  */
 
 import { ai } from '@/ai/genkit';
@@ -38,15 +39,24 @@ const translateFlow = ai.defineFlow(
     const targetLanguageName = input.targetLang === 'en' ? 'inglés' : 'español';
     const sourceLanguageName = input.targetLang === 'en' ? 'español' : 'inglés';
 
-    const { output } = await ai.generate({
-      prompt: `Actúa como un traductor experto. Traduce el siguiente texto del ${sourceLanguageName} al ${targetLanguageName} de manera natural y precisa, optimizada para nombres de productos de supermercado: "${input.text}"`,
-      output: { schema: TranslateOutputSchema }
-    });
-    
-    if (!output) {
-      throw new Error('No se pudo generar la traducción.');
+    try {
+      const { output } = await ai.generate({
+        prompt: `Actúa como un traductor experto. Traduce el siguiente texto del ${sourceLanguageName} al ${targetLanguageName} de manera natural y precisa, optimizada para nombres de productos de supermercado: "${input.text}"`,
+        output: { schema: TranslateOutputSchema }
+      });
+      
+      if (!output) {
+        throw new Error('No se pudo generar la traducción.');
+      }
+      
+      return output;
+    } catch (error: any) {
+      // Si hay error de cuota (429), devolvemos el texto original para no romper el flujo del usuario
+      if (error.message?.includes('429')) {
+        console.warn('Límite de cuota de IA alcanzado. Devolviendo texto original.');
+        return { translatedText: input.text };
+      }
+      throw error;
     }
-    
-    return output;
   }
 );

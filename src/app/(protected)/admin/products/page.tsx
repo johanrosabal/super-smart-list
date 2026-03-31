@@ -105,6 +105,17 @@ export default function ProductsAdminPage() {
     setIsTranslating(true);
     try {
       const result = await translateText({ text: value, targetLang });
+      
+      // Manejo de error de cuota si el texto devuelto es el mismo
+      if (result.translatedText === value) {
+        toast({
+          variant: "destructive",
+          title: "Traducción limitada",
+          description: "Se ha alcanzado el límite de cuota de la IA. Por favor, ingresa el nombre manualmente.",
+        });
+        return;
+      }
+
       if (targetLang === 'en') {
         setNameEn(result.translatedText);
       } else {
@@ -112,6 +123,11 @@ export default function ProductsAdminPage() {
       }
     } catch (error) {
       console.error("Translation error:", error);
+      toast({
+        variant: "destructive",
+        title: "Error de traducción",
+        description: "No se pudo realizar la traducción automática.",
+      });
     } finally {
       setIsTranslating(false);
     }
