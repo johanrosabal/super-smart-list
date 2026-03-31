@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState } from "react";
@@ -47,7 +46,7 @@ import Image from "next/image";
 export default function ProductsAdminPage() {
   const firestore = useFirestore();
   const { toast } = useToast();
-  const { dictionary } = useLanguage();
+  const { dictionary, language } = useLanguage();
 
   const productsRef = useMemoFirebase(() => collection(firestore, 'products'), [firestore]);
   const { data: products, isLoading: productsLoading } = useCollection<Product>(productsRef);
@@ -61,26 +60,30 @@ export default function ProductsAdminPage() {
   const handleAddOrUpdateProduct = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const formData = new FormData(e.currentTarget);
-    const name = formData.get("name") as string;
+    const nameEn = formData.get("nameEn") as string;
+    const nameEs = formData.get("nameEs") as string;
     const categoryId = formData.get("categoryId") as string;
     const priceValue = formData.get("price") as string;
     const price = priceValue ? parseFloat(priceValue) : 0;
     const imageUrl = formData.get("imageUrl") as string;
 
+    const displayName = language === 'en' ? nameEn : nameEs;
+
     const productData = {
-      name,
+      nameEn,
+      nameEs,
       categoryId,
       price,
-      imageUrl: imageUrl || `https://picsum.photos/seed/${name}/200/200`,
+      imageUrl: imageUrl || `https://picsum.photos/seed/${nameEn}/200/200`,
     };
 
     if (currentProduct && currentProduct.id) {
       const productDocRef = doc(firestore, 'products', currentProduct.id);
       updateDocumentNonBlocking(productDocRef, productData);
-      toast({ title: dictionary.products.productUpdatedTitle, description: `"${name}" ${dictionary.products.productUpdatedDescription}` });
+      toast({ title: dictionary.products.productUpdatedTitle, description: `"${displayName}" ${dictionary.products.productUpdatedDescription}` });
     } else {
       addDocumentNonBlocking(collection(firestore, 'products'), productData);
-      toast({ title: dictionary.products.productAddedTitle, description: `"${name}" ${dictionary.products.productAddedDescription}` });
+      toast({ title: dictionary.products.productAddedTitle, description: `"${displayName}" ${dictionary.products.productAddedDescription}` });
     }
 
     setIsDialogOpen(false);
@@ -99,7 +102,9 @@ export default function ProductsAdminPage() {
   };
 
   const getCategoryName = (categoryId: string) => {
-    return categories?.find(c => c.id === categoryId)?.name || "---";
+    const cat = categories?.find(c => c.id === categoryId);
+    if (!cat) return "---";
+    return language === 'en' ? cat.nameEn : cat.nameEs;
   };
 
   return (
@@ -126,10 +131,16 @@ export default function ProductsAdminPage() {
             <form id="product-form" onSubmit={handleAddOrUpdateProduct}>
               <div id="product-form-fields" className="grid gap-4 py-4">
                 <div className="grid grid-cols-4 items-center gap-4">
-                  <Label htmlFor="name" className="text-right">
-                    {dictionary.products.nameLabel}
+                  <Label htmlFor="nameEn" className="text-right">
+                    {dictionary.common.nameEn}
                   </Label>
-                  <Input id="name" name="name" defaultValue={currentProduct?.name || ''} className="col-span-3" required />
+                  <Input id="nameEn" name="nameEn" defaultValue={currentProduct?.nameEn || ''} className="col-span-3" required />
+                </div>
+                <div className="grid grid-cols-4 items-center gap-4">
+                  <Label htmlFor="nameEs" className="text-right">
+                    {dictionary.common.nameEs}
+                  </Label>
+                  <Input id="nameEs" name="nameEs" defaultValue={currentProduct?.nameEs || ''} className="col-span-3" required />
                 </div>
                 <div className="grid grid-cols-4 items-center gap-4">
                   <Label htmlFor="categoryId" className="text-right">
@@ -143,7 +154,7 @@ export default function ProductsAdminPage() {
                       <SelectContent>
                         {categories?.map((category) => (
                           <SelectItem key={category.id} value={category.id}>
-                            {category.name}
+                            {language === 'en' ? category.nameEn : category.nameEs}
                           </SelectItem>
                         ))}
                       </SelectContent>
@@ -186,16 +197,17 @@ export default function ProductsAdminPage() {
           <TableHeader id="products-table-header">
             <TableRow id="products-table-header-row">
               <TableHead className="w-[80px]"></TableHead>
-              <TableHead id="product-name-header">{dictionary.products.productNameHeader}</TableHead>
+              <TableHead id="product-name-en-header">{dictionary.common.nameEn}</TableHead>
+              <TableHead id="product-name-es-header">{dictionary.common.nameEs}</TableHead>
               <TableHead id="product-category-header">{dictionary.products.categoryHeader}</TableHead>
               <TableHead id="product-price-header">{dictionary.products.priceHeader}</TableHead>
               <TableHead id="product-actions-header" className="text-right">{dictionary.common.actions}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody id="products-table-body">
-            {(productsLoading || categoriesLoading) && <TableRow><TableCell colSpan={5} className="text-center py-8">{dictionary.common.loading}</TableCell></TableRow>}
+            {(productsLoading || categoriesLoading) && <TableRow><TableCell colSpan={6} className="text-center py-8">{dictionary.common.loading}</TableCell></TableRow>}
             {!productsLoading && products && products.length === 0 && (
-                <TableRow><TableCell colSpan={5} className="text-center py-8 text-muted-foreground">No hay productos registrados.</TableCell></TableRow>
+                <TableRow><TableCell colSpan={6} className="text-center py-8 text-muted-foreground">No hay productos registrados.</TableCell></TableRow>
             )}
             {products && products.map((product) => (
               <TableRow id={`product-row-${product.id}`} key={product.id}>
@@ -204,7 +216,7 @@ export default function ProductsAdminPage() {
                     {product.imageUrl ? (
                       <Image
                         src={product.imageUrl}
-                        alt={product.name}
+                        alt={language === 'en' ? product.nameEn : product.nameEs}
                         fill
                         className="object-cover"
                         sizes="40px"
@@ -216,7 +228,8 @@ export default function ProductsAdminPage() {
                     )}
                   </div>
                 </TableCell>
-                <TableCell className="font-medium">{product.name}</TableCell>
+                <TableCell className="font-medium">{product.nameEn}</TableCell>
+                <TableCell className="font-medium">{product.nameEs}</TableCell>
                 <TableCell>{getCategoryName(product.categoryId)}</TableCell>
                 <TableCell>${product.price?.toFixed(2)}</TableCell>
                 <TableCell className="text-right">

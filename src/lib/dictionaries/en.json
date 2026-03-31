@@ -7,7 +7,9 @@
         "delete": "Delete",
         "saveChanges": "Save changes",
         "cancel": "Cancel",
-        "openMenu": "Open menu"
+        "openMenu": "Open menu",
+        "nameEn": "Name (English)",
+        "nameEs": "Name (Spanish)"
     },
     "welcome": {
         "title": "Welcome to Super Smart List",
@@ -83,8 +85,8 @@
         "addCategoryButton": "Add Category",
         "editCategoryTitle": "Edit Category",
         "addCategoryTitle": "Add Category",
-        "editCategoryDescription": "Update the category name.",
-        "addCategoryDescription": "Enter the name for the new category.",
+        "editCategoryDescription": "Update category names in both languages.",
+        "addCategoryDescription": "Enter the names for the new category.",
         "nameLabel": "Name",
         "categoryNameHeader": "Category Name",
         "categoryUpdatedTitle": "Category Updated",
@@ -100,7 +102,7 @@
         "addProductButton": "Add Product",
         "editProductTitle": "Edit Product",
         "addProductTitle": "Add Product",
-        "editProductDescription": "Update product details.",
+        "editProductDescription": "Update product details in both languages.",
         "addProductDescription": "Enter details for the new product.",
         "nameLabel": "Name",
         "categoryLabel": "Category",

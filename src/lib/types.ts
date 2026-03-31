@@ -16,7 +16,8 @@ export type User = {
 
 export type Category = {
   id: string;
-  name: string;
+  nameEn: string;
+  nameEs: string;
 };
 
 export type Brand = {
@@ -26,7 +27,8 @@ export type Brand = {
 
 export type Product = {
   id: string;
-  name: string;
+  nameEn: string;
+  nameEs: string;
   categoryId: string;
   price: number;
   imageUrl?: string;

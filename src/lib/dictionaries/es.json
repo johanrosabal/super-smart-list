@@ -7,7 +7,9 @@
         "delete": "Eliminar",
         "saveChanges": "Guardar cambios",
         "cancel": "Cancelar",
-        "openMenu": "Abrir menú"
+        "openMenu": "Abrir menú",
+        "nameEn": "Nombre (Inglés)",
+        "nameEs": "Nombre (Español)"
     },
     "welcome": {
         "title": "Bienvenido a Super Lista Inteligente",
@@ -83,8 +85,8 @@
         "addCategoryButton": "Añadir Categoría",
         "editCategoryTitle": "Editar Categoría",
         "addCategoryTitle": "Añadir Categoría",
-        "editCategoryDescription": "Actualiza el nombre de la categoría.",
-        "addCategoryDescription": "Introduce el nombre para la nueva categoría.",
+        "editCategoryDescription": "Actualiza el nombre de la categoría en ambos idiomas.",
+        "addCategoryDescription": "Introduce los nombres para la nueva categoría.",
         "nameLabel": "Nombre",
         "categoryNameHeader": "Nombre de la Categoría",
         "categoryUpdatedTitle": "Categoría Actualizada",
@@ -100,7 +102,7 @@
         "addProductButton": "Añadir Producto",
         "editProductTitle": "Editar Producto",
         "addProductTitle": "Añadir Producto",
-        "editProductDescription": "Actualiza los detalles del producto.",
+        "editProductDescription": "Actualiza los detalles del producto en ambos idiomas.",
         "addProductDescription": "Introduce los detalles para el nuevo producto.",
         "nameLabel": "Nombre",
         "categoryLabel": "Categoría",

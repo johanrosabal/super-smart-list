@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState } from "react";
@@ -36,7 +35,6 @@ import { collection, doc } from "firebase/firestore";
 import type { Category } from "@/lib/types";
 import { useLanguage } from "@/contexts/language-context";
 
-
 export default function CategoriesAdminPage() {
   const firestore = useFirestore();
   const categoriesRef = useMemoFirebase(() => collection(firestore, 'categories'), [firestore]);
@@ -45,22 +43,24 @@ export default function CategoriesAdminPage() {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [currentCategory, setCurrentCategory] = useState<Category | null>(null);
   const { toast } = useToast();
-  const { dictionary } = useLanguage();
+  const { dictionary, language } = useLanguage();
 
   const handleAddOrUpdateCategory = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const formData = new FormData(e.currentTarget);
-    const name = formData.get("name") as string;
+    const nameEn = formData.get("nameEn") as string;
+    const nameEs = formData.get("nameEs") as string;
     
+    const categoryData = { nameEn, nameEs };
+    const displayName = language === 'en' ? nameEn : nameEs;
+
     if (currentCategory && currentCategory.id) {
-      // Update
       const categoryDocRef = doc(firestore, 'categories', currentCategory.id);
-      updateDocumentNonBlocking(categoryDocRef, { name });
-      toast({ title: dictionary.categories.categoryUpdatedTitle, description: `"${name}" ${dictionary.categories.categoryUpdatedDescription}` });
+      updateDocumentNonBlocking(categoryDocRef, categoryData);
+      toast({ title: dictionary.categories.categoryUpdatedTitle, description: `"${displayName}" ${dictionary.categories.categoryUpdatedDescription}` });
     } else {
-      // Add
-      addDocumentNonBlocking(collection(firestore, 'categories'), { name });
-      toast({ title: dictionary.categories.categoryAddedTitle, description: `"${name}" ${dictionary.categories.categoryAddedDescription}` });
+      addDocumentNonBlocking(collection(firestore, 'categories'), categoryData);
+      toast({ title: dictionary.categories.categoryAddedTitle, description: `"${displayName}" ${dictionary.categories.categoryAddedDescription}` });
     }
     
     setIsDialogOpen(false);
@@ -102,10 +102,16 @@ export default function CategoriesAdminPage() {
             <form id="category-form" onSubmit={handleAddOrUpdateCategory}>
               <div id="category-form-fields" className="grid gap-4 py-4">
                 <div className="grid grid-cols-4 items-center gap-4">
-                  <Label htmlFor="name" className="text-right">
-                    {dictionary.categories.nameLabel}
+                  <Label htmlFor="nameEn" className="text-right">
+                    {dictionary.common.nameEn}
                   </Label>
-                  <Input id="name" name="name" defaultValue={currentCategory?.name || ''} className="col-span-3" required />
+                  <Input id="nameEn" name="nameEn" defaultValue={currentCategory?.nameEn || ''} className="col-span-3" required />
+                </div>
+                <div className="grid grid-cols-4 items-center gap-4">
+                  <Label htmlFor="nameEs" className="text-right">
+                    {dictionary.common.nameEs}
+                  </Label>
+                  <Input id="nameEs" name="nameEs" defaultValue={currentCategory?.nameEs || ''} className="col-span-3" required />
                 </div>
               </div>
               <DialogFooter>
@@ -119,21 +125,21 @@ export default function CategoriesAdminPage() {
         </Dialog>
       </div>
 
-      <div id="categories-table-container" className="border rounded-lg">
+      <div id="categories-table-container" className="border rounded-lg mt-6">
         <Table id="categories-table">
           <TableHeader id="categories-table-header">
             <TableRow id="categories-table-header-row">
-              <TableHead id="category-name-header">{dictionary.categories.categoryNameHeader}</TableHead>
-              <TableHead id="category-id-header">ID</TableHead>
+              <TableHead id="category-name-en-header">{dictionary.common.nameEn}</TableHead>
+              <TableHead id="category-name-es-header">{dictionary.common.nameEs}</TableHead>
               <TableHead id="category-actions-header" className="text-right">{dictionary.common.actions}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody id="categories-table-body">
-            {isLoading && <TableRow><TableCell colSpan={3}>{dictionary.common.loading}</TableCell></TableRow>}
+            {isLoading && <TableRow><TableCell colSpan={3} className="text-center">{dictionary.common.loading}</TableCell></TableRow>}
             {categories && categories.map((category) => (
               <TableRow id={`category-row-${category.id}`} key={category.id}>
-                <TableCell className="font-medium">{category.name}</TableCell>
-                <TableCell className="text-muted-foreground">{category.id}</TableCell>
+                <TableCell className="font-medium">{category.nameEn}</TableCell>
+                <TableCell className="font-medium">{category.nameEs}</TableCell>
                 <TableCell className="text-right">
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
