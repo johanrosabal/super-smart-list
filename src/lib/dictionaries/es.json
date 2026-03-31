@@ -1,4 +1,3 @@
-
 {
     "appName": "Super Lista Inteligente",
     "common": {
@@ -94,6 +93,29 @@
         "categoryAddedDescription": "ha sido añadida.",
         "categoryDeletedTitle": "Categoría Eliminada",
         "categoryDeletedDescription": "La categoría ha sido eliminada."
+    },
+    "products": {
+        "manageTitle": "Gestionar Productos",
+        "manageDescription": "Añade, edita o elimina productos.",
+        "addProductButton": "Añadir Producto",
+        "editProductTitle": "Editar Producto",
+        "addProductTitle": "Añadir Producto",
+        "editProductDescription": "Actualiza los detalles del producto.",
+        "addProductDescription": "Introduce los detalles para el nuevo producto.",
+        "nameLabel": "Nombre",
+        "categoryLabel": "Categoría",
+        "priceLabel": "Precio",
+        "imageUrlLabel": "URL de la Imagen",
+        "productNameHeader": "Nombre del Producto",
+        "categoryHeader": "Categoría",
+        "priceHeader": "Precio",
+        "productUpdatedTitle": "Producto Actualizado",
+        "productUpdatedDescription": "ha sido actualizado.",
+        "productAddedTitle": "Producto Añadido",
+        "productAddedDescription": "ha sido añadido.",
+        "productDeletedTitle": "Producto Eliminado",
+        "productDeletedDescription": "El producto ha sido eliminado.",
+        "noCategoriesWarning": "Debes crear categorías antes de añadir productos."
     },
     "admin": {
         "description": "Gestiona los datos y la configuración de tu aplicación.",

@@ -27,9 +27,10 @@ export type Brand = {
 export type Product = {
   id: string;
   name: string;
-  brand: Brand;
-  category: Category;
+  categoryId: string;
+  price: number;
   imageUrl?: string;
+  brandId?: string;
 };
 
 export type ListItem = {

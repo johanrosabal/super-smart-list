@@ -1,4 +1,3 @@
-
 {
     "appName": "Super Smart List",
     "common": {
@@ -94,6 +93,29 @@
         "categoryAddedDescription": "has been added.",
         "categoryDeletedTitle": "Category Deleted",
         "categoryDeletedDescription": "The category has been removed."
+    },
+    "products": {
+        "manageTitle": "Manage Products",
+        "manageDescription": "Add, edit, or delete products.",
+        "addProductButton": "Add Product",
+        "editProductTitle": "Edit Product",
+        "addProductTitle": "Add Product",
+        "editProductDescription": "Update product details.",
+        "addProductDescription": "Enter details for the new product.",
+        "nameLabel": "Name",
+        "categoryLabel": "Category",
+        "priceLabel": "Price",
+        "imageUrlLabel": "Image URL",
+        "productNameHeader": "Product Name",
+        "categoryHeader": "Category",
+        "priceHeader": "Price",
+        "productUpdatedTitle": "Product Updated",
+        "productUpdatedDescription": "has been updated.",
+        "productAddedTitle": "Product Added",
+        "productAddedDescription": "has been added.",
+        "productDeletedTitle": "Product Deleted",
+        "productDeletedDescription": "The product has been removed.",
+        "noCategoriesWarning": "You need to create categories first before adding products."
     },
     "admin": {
         "description": "Manage your application's data and settings.",
