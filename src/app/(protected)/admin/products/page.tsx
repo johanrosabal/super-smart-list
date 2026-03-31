@@ -35,13 +35,12 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { MoreHorizontal, PlusCircle, Trash2, Edit, ImageIcon, Loader2 } from "lucide-react";
+import { MoreHorizontal, PlusCircle, Trash2, Edit, Loader2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useCollection, useFirestore, useMemoFirebase, addDocumentNonBlocking, updateDocumentNonBlocking, deleteDocumentNonBlocking } from "@/firebase";
 import { collection, doc } from "firebase/firestore";
 import type { Product, Category } from "@/lib/types";
 import { useLanguage } from "@/contexts/language-context";
-import Image from "next/image";
 import { translateText } from "@/ai/flows/translate-flow";
 
 export default function ProductsAdminPage() {
@@ -62,7 +61,6 @@ export default function ProductsAdminPage() {
   const [nameEs, setNameEs] = useState("");
   const [categoryId, setCategoryId] = useState("");
   const [price, setPrice] = useState("");
-  const [imageUrl, setImageUrl] = useState("");
   const [isTranslating, setIsTranslating] = useState(false);
 
   useEffect(() => {
@@ -70,16 +68,34 @@ export default function ProductsAdminPage() {
       setNameEn(currentProduct.nameEn || "");
       setNameEs(currentProduct.nameEs || "");
       setCategoryId(currentProduct.categoryId || "");
-      setPrice(currentProduct.price?.toString() || "");
-      setImageUrl(currentProduct.imageUrl || "");
+      setPrice(formatCurrency(currentProduct.price?.toString() || "0"));
     } else {
       setNameEn("");
       setNameEs("");
       setCategoryId("");
       setPrice("");
-      setImageUrl("");
     }
   }, [currentProduct, isDialogOpen]);
+
+  const formatCurrency = (value: string) => {
+    const numericValue = value.replace(/[^0-9.]/g, "");
+    if (!numericValue) return "";
+    const number = parseFloat(numericValue);
+    if (isNaN(number)) return "";
+    return new Intl.NumberFormat('en-US', {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    }).format(number);
+  };
+
+  const handlePriceChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const value = e.target.value.replace(/[^0-9.]/g, "");
+    setPrice(value);
+  };
+
+  const handlePriceBlur = () => {
+    setPrice(formatCurrency(price));
+  };
 
   const handleTranslate = async (source: 'en' | 'es', value: string) => {
     if (!value.trim()) return;
@@ -104,15 +120,14 @@ export default function ProductsAdminPage() {
   const handleAddOrUpdateProduct = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     
-    const productPrice = price ? parseFloat(price) : 0;
+    const numericPrice = parseFloat(price.replace(/,/g, "")) || 0;
     const displayName = language === 'en' ? nameEn : nameEs;
 
     const productData = {
       nameEn,
       nameEs,
       categoryId,
-      price: productPrice,
-      imageUrl: imageUrl || `https://picsum.photos/seed/${nameEn}/200/200`,
+      price: numericPrice,
     };
 
     if (currentProduct && currentProduct.id) {
@@ -227,32 +242,20 @@ export default function ProductsAdminPage() {
                     </SelectContent>
                   </Select>
                 </div>
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="flex flex-col gap-2">
-                    <Label htmlFor="price" className="font-semibold text-sm">
-                      {dictionary.products.priceLabel}
-                    </Label>
-                    <Input 
-                      id="price" 
-                      type="number" 
-                      step="0.01" 
-                      value={price}
-                      onChange={(e) => setPrice(e.target.value)}
-                      placeholder="0.00"
-                      required 
-                    />
-                  </div>
-                  <div className="flex flex-col gap-2">
-                    <Label htmlFor="imageUrl" className="font-semibold text-sm">
-                      {dictionary.products.imageUrlLabel}
-                    </Label>
-                    <Input 
-                      id="imageUrl" 
-                      value={imageUrl}
-                      onChange={(e) => setImageUrl(e.target.value)}
-                      placeholder="https://..." 
-                    />
-                  </div>
+                <div className="flex flex-col gap-2">
+                  <Label htmlFor="price" className="font-semibold text-sm">
+                    {dictionary.products.priceLabel}
+                  </Label>
+                  <Input 
+                    id="price" 
+                    type="text"
+                    inputMode="decimal"
+                    value={price}
+                    onChange={handlePriceChange}
+                    onBlur={handlePriceBlur}
+                    placeholder="0.00"
+                    required 
+                  />
                 </div>
               </div>
               <DialogFooter className="mt-4">
@@ -277,7 +280,6 @@ export default function ProductsAdminPage() {
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead className="w-[80px]"></TableHead>
               <TableHead>{dictionary.common.nameEn}</TableHead>
               <TableHead>{dictionary.common.nameEs}</TableHead>
               <TableHead>{dictionary.products.categoryHeader}</TableHead>
@@ -286,33 +288,16 @@ export default function ProductsAdminPage() {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {(productsLoading || categoriesLoading) && <TableRow><TableCell colSpan={6} className="text-center py-8">{dictionary.common.loading}</TableCell></TableRow>}
+            {(productsLoading || categoriesLoading) && <TableRow><TableCell colSpan={5} className="text-center py-8">{dictionary.common.loading}</TableCell></TableRow>}
             {!productsLoading && products && products.length === 0 && (
-                <TableRow><TableCell colSpan={6} className="text-center py-8 text-muted-foreground">No hay productos registrados.</TableCell></TableRow>
+                <TableRow><TableCell colSpan={5} className="text-center py-8 text-muted-foreground">No hay productos registrados.</TableCell></TableRow>
             )}
             {products && products.map((product) => (
               <TableRow key={product.id}>
-                <TableCell>
-                  <div className="relative h-10 w-10 overflow-hidden rounded-md border bg-muted">
-                    {product.imageUrl ? (
-                      <Image
-                        src={product.imageUrl}
-                        alt={language === 'en' ? product.nameEn : product.nameEs}
-                        fill
-                        className="object-cover"
-                        sizes="40px"
-                      />
-                    ) : (
-                      <div className="flex h-full w-full items-center justify-center">
-                        <ImageIcon className="h-4 w-4 text-muted-foreground" />
-                      </div>
-                    )}
-                  </div>
-                </TableCell>
                 <TableCell className="font-medium">{product.nameEn}</TableCell>
                 <TableCell className="font-medium">{product.nameEs}</TableCell>
                 <TableCell>{getCategoryName(product.categoryId)}</TableCell>
-                <TableCell>${product.price?.toFixed(2)}</TableCell>
+                <TableCell>${new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(product.price)}</TableCell>
                 <TableCell className="text-right">
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
