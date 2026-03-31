@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState } from "react";
@@ -62,7 +63,8 @@ export default function ProductsAdminPage() {
     const formData = new FormData(e.currentTarget);
     const name = formData.get("name") as string;
     const categoryId = formData.get("categoryId") as string;
-    const price = parseFloat(formData.get("price") as string);
+    const priceValue = formData.get("price") as string;
+    const price = priceValue ? parseFloat(priceValue) : 0;
     const imageUrl = formData.get("imageUrl") as string;
 
     const productData = {
@@ -114,10 +116,10 @@ export default function ProductsAdminPage() {
               {dictionary.products.addProductButton}
             </Button>
           </DialogTrigger>
-          <DialogContent id="product-dialog" className="sm:max-w-[425px]">
-            <DialogHeader id="product-dialog-header">
-              <DialogTitle id="product-dialog-title" className="font-headline">{currentProduct ? dictionary.products.editProductTitle : dictionary.products.addProductTitle}</DialogTitle>
-              <DialogDescription id="product-dialog-description">
+          <DialogContent className="sm:max-w-[425px]">
+            <DialogHeader>
+              <DialogTitle className="font-headline">{currentProduct ? dictionary.products.editProductTitle : dictionary.products.addProductTitle}</DialogTitle>
+              <DialogDescription>
                 {currentProduct ? dictionary.products.editProductDescription : dictionary.products.addProductDescription}
               </DialogDescription>
             </DialogHeader>
@@ -161,7 +163,7 @@ export default function ProductsAdminPage() {
                   <Input id="imageUrl" name="imageUrl" defaultValue={currentProduct?.imageUrl || ''} className="col-span-3" placeholder="https://..." />
                 </div>
               </div>
-              <DialogFooter id="product-dialog-footer">
+              <DialogFooter>
                 <DialogClose asChild>
                   <Button id="cancel-product-button" type="button" variant="secondary">{dictionary.common.cancel}</Button>
                 </DialogClose>

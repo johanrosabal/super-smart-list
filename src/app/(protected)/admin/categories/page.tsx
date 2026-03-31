@@ -92,10 +92,10 @@ export default function CategoriesAdminPage() {
               {dictionary.categories.addCategoryButton}
             </Button>
           </DialogTrigger>
-          <DialogContent id="category-dialog" className="sm:max-w-[425px]">
-            <DialogHeader id="category-dialog-header">
-              <DialogTitle id="category-dialog-title" className="font-headline">{currentCategory ? dictionary.categories.editCategoryTitle : dictionary.categories.addCategoryTitle}</DialogTitle>
-              <DialogDescription id="category-dialog-description">
+          <DialogContent className="sm:max-w-[425px]">
+            <DialogHeader>
+              <DialogTitle className="font-headline">{currentCategory ? dictionary.categories.editCategoryTitle : dictionary.categories.addCategoryTitle}</DialogTitle>
+              <DialogDescription>
                 {currentCategory ? dictionary.categories.editCategoryDescription : dictionary.categories.addCategoryDescription}
               </DialogDescription>
             </DialogHeader>
@@ -108,7 +108,7 @@ export default function CategoriesAdminPage() {
                   <Input id="name" name="name" defaultValue={currentCategory?.name || ''} className="col-span-3" required />
                 </div>
               </div>
-              <DialogFooter id="category-dialog-footer">
+              <DialogFooter>
                 <DialogClose asChild>
                   <Button id="cancel-category-button" type="button" variant="secondary">{dictionary.common.cancel}</Button>
                 </DialogClose>
