@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState } from "react";
@@ -92,13 +93,13 @@ export default function CategoriesAdminPage() {
             </Button>
           </DialogTrigger>
           <DialogContent id="category-dialog" className="sm:max-w-[425px]">
+            <DialogHeader id="category-dialog-header">
+              <DialogTitle id="category-dialog-title" className="font-headline">{currentCategory ? dictionary.categories.editCategoryTitle : dictionary.categories.addCategoryTitle}</DialogTitle>
+              <DialogDescription id="category-dialog-description">
+                {currentCategory ? dictionary.categories.editCategoryDescription : dictionary.categories.addCategoryDescription}
+              </DialogDescription>
+            </DialogHeader>
             <form id="category-form" onSubmit={handleAddOrUpdateCategory}>
-              <DialogHeader id="category-dialog-header">
-                <DialogTitle id="category-dialog-title" className="font-headline">{currentCategory ? dictionary.categories.editCategoryTitle : dictionary.categories.addCategoryTitle}</DialogTitle>
-                <DialogDescription id="category-dialog-description">
-                  {currentCategory ? dictionary.categories.editCategoryDescription : dictionary.categories.addCategoryDescription}
-                </DialogDescription>
-              </DialogHeader>
               <div id="category-form-fields" className="grid gap-4 py-4">
                 <div className="grid grid-cols-4 items-center gap-4">
                   <Label htmlFor="name" className="text-right">
