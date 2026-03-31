@@ -81,15 +81,14 @@ export default function ProductsAdminPage() {
     }
   }, [currentProduct, isDialogOpen]);
 
-  const handleTranslate = async (source: 'en' | 'es') => {
-    const textToTranslate = source === 'es' ? nameEs : nameEn;
+  const handleTranslate = async (source: 'en' | 'es', value: string) => {
+    if (!value.trim()) return;
+    
     const targetLang = source === 'es' ? 'en' : 'es';
-
-    if (!textToTranslate) return;
     
     setIsTranslating(true);
     try {
-      const result = await translateText({ text: textToTranslate, targetLang });
+      const result = await translateText({ text: value, targetLang });
       if (targetLang === 'en') {
         setNameEn(result.translatedText);
       } else {
@@ -169,95 +168,96 @@ export default function ProductsAdminPage() {
             </DialogHeader>
             <form onSubmit={handleAddOrUpdateProduct}>
               <div className="grid gap-4 py-4">
-                <div className="grid grid-cols-4 items-center gap-4">
-                  <Label htmlFor="nameEs" className="text-right">
+                <div className="flex flex-col gap-2">
+                  <Label htmlFor="nameEs" className="font-semibold text-sm">
                     {dictionary.common.nameEs}
                   </Label>
-                  <div className="col-span-3 relative">
+                  <div className="relative">
                     <Input 
                       id="nameEs" 
                       value={nameEs}
                       onChange={(e) => setNameEs(e.target.value)}
-                      onBlur={() => handleTranslate('es')}
-                      className={`w-full ${isTranslating ? 'opacity-50' : ''}`}
+                      onBlur={(e) => handleTranslate('es', e.target.value)}
+                      className={`w-full ${isTranslating ? 'pr-10' : ''}`}
+                      placeholder="Ej: Leche Entera"
                       required 
                     />
-                    {isTranslating && !nameEs && (
-                      <div className="absolute right-2 top-2.5">
+                    {isTranslating && (
+                      <div className="absolute right-3 top-2.5">
                         <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
                       </div>
                     )}
                   </div>
                 </div>
-                <div className="grid grid-cols-4 items-center gap-4">
-                  <Label htmlFor="nameEn" className="text-right">
+                <div className="flex flex-col gap-2">
+                  <Label htmlFor="nameEn" className="font-semibold text-sm">
                     {dictionary.common.nameEn}
                   </Label>
-                  <div className="col-span-3 relative">
+                  <div className="relative">
                     <Input 
                       id="nameEn" 
                       value={nameEn}
                       onChange={(e) => setNameEn(e.target.value)}
-                      onBlur={() => handleTranslate('en')}
-                      className={`w-full ${isTranslating ? 'opacity-50' : ''}`}
+                      onBlur={(e) => handleTranslate('en', e.target.value)}
+                      className={`w-full ${isTranslating ? 'pr-10' : ''}`}
+                      placeholder="Ex: Whole Milk"
                       required 
                     />
-                    {isTranslating && !nameEn && (
-                      <div className="absolute right-2 top-2.5">
+                    {isTranslating && (
+                      <div className="absolute right-3 top-2.5">
                         <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
                       </div>
                     )}
                   </div>
                 </div>
-                <div className="grid grid-cols-4 items-center gap-4">
-                  <Label htmlFor="categoryId" className="text-right">
+                <div className="flex flex-col gap-2">
+                  <Label htmlFor="categoryId" className="font-semibold text-sm">
                     {dictionary.products.categoryLabel}
                   </Label>
-                  <div className="col-span-3">
-                    <Select value={categoryId} onValueChange={setCategoryId} required>
-                      <SelectTrigger>
-                        <SelectValue placeholder={dictionary.products.categoryLabel} />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {categories?.map((category) => (
-                          <SelectItem key={category.id} value={category.id}>
-                            {language === 'en' ? category.nameEn : category.nameEs}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
+                  <Select value={categoryId} onValueChange={setCategoryId} required>
+                    <SelectTrigger>
+                      <SelectValue placeholder={dictionary.products.categoryLabel} />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {categories?.map((category) => (
+                        <SelectItem key={category.id} value={category.id}>
+                          {language === 'en' ? category.nameEn : category.nameEs}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="flex flex-col gap-2">
+                    <Label htmlFor="price" className="font-semibold text-sm">
+                      {dictionary.products.priceLabel}
+                    </Label>
+                    <Input 
+                      id="price" 
+                      type="number" 
+                      step="0.01" 
+                      value={price}
+                      onChange={(e) => setPrice(e.target.value)}
+                      placeholder="0.00"
+                      required 
+                    />
+                  </div>
+                  <div className="flex flex-col gap-2">
+                    <Label htmlFor="imageUrl" className="font-semibold text-sm">
+                      {dictionary.products.imageUrlLabel}
+                    </Label>
+                    <Input 
+                      id="imageUrl" 
+                      value={imageUrl}
+                      onChange={(e) => setImageUrl(e.target.value)}
+                      placeholder="https://..." 
+                    />
                   </div>
                 </div>
-                <div className="grid grid-cols-4 items-center gap-4">
-                  <Label htmlFor="price" className="text-right">
-                    {dictionary.products.priceLabel}
-                  </Label>
-                  <Input 
-                    id="price" 
-                    type="number" 
-                    step="0.01" 
-                    value={price}
-                    onChange={(e) => setPrice(e.target.value)}
-                    className="col-span-3" 
-                    required 
-                  />
-                </div>
-                <div className="grid grid-cols-4 items-center gap-4">
-                  <Label htmlFor="imageUrl" className="text-right">
-                    {dictionary.products.imageUrlLabel}
-                  </Label>
-                  <Input 
-                    id="imageUrl" 
-                    value={imageUrl}
-                    onChange={(e) => setImageUrl(e.target.value)}
-                    className="col-span-3" 
-                    placeholder="https://..." 
-                  />
-                </div>
               </div>
-              <DialogFooter>
+              <DialogFooter className="mt-4">
                 <DialogClose asChild>
-                  <Button type="button" variant="secondary">{dictionary.common.cancel}</Button>
+                  <Button type="button" variant="ghost">{dictionary.common.cancel}</Button>
                 </DialogClose>
                 <Button type="submit" disabled={isTranslating}>{dictionary.common.saveChanges}</Button>
               </DialogFooter>
@@ -273,7 +273,7 @@ export default function ProductsAdminPage() {
         </div>
       ) : null}
 
-      <div className="border rounded-lg bg-card">
+      <div className="border rounded-lg bg-card overflow-hidden">
         <Table>
           <TableHeader>
             <TableRow>

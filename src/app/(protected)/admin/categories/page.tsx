@@ -60,15 +60,14 @@ export default function CategoriesAdminPage() {
     }
   }, [currentCategory, isDialogOpen]);
 
-  const handleTranslate = async (source: 'en' | 'es') => {
-    const textToTranslate = source === 'es' ? nameEs : nameEn;
+  const handleTranslate = async (source: 'en' | 'es', value: string) => {
+    if (!value.trim()) return;
+    
     const targetLang = source === 'es' ? 'en' : 'es';
-
-    if (!textToTranslate) return;
     
     setIsTranslating(true);
     try {
-      const result = await translateText({ text: textToTranslate, targetLang });
+      const result = await translateText({ text: value, targetLang });
       if (targetLang === 'en') {
         setNameEn(result.translatedText);
       } else {
@@ -133,53 +132,53 @@ export default function CategoriesAdminPage() {
               </DialogDescription>
             </DialogHeader>
             <form onSubmit={handleAddOrUpdateCategory}>
-              <div className="grid gap-4 py-4">
-                <div className="grid grid-cols-4 items-center gap-4">
-                  <Label htmlFor="nameEs" className="text-right">
+              <div className="grid gap-6 py-4">
+                <div className="flex flex-col gap-2">
+                  <Label htmlFor="nameEs" className="font-semibold text-sm">
                     {dictionary.common.nameEs}
                   </Label>
-                  <div className="col-span-3 relative">
+                  <div className="relative">
                     <Input 
                       id="nameEs" 
                       value={nameEs}
                       onChange={(e) => setNameEs(e.target.value)}
-                      onBlur={() => handleTranslate('es')}
-                      className={`w-full ${isTranslating ? 'opacity-50' : ''}`}
+                      onBlur={(e) => handleTranslate('es', e.target.value)}
+                      className={`w-full ${isTranslating ? 'pr-10' : ''}`}
                       placeholder="Ej: Lácteos"
                       required 
                     />
-                    {isTranslating && !nameEs && (
-                      <div className="absolute right-2 top-2.5">
+                    {isTranslating && (
+                      <div className="absolute right-3 top-2.5">
                         <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
                       </div>
                     )}
                   </div>
                 </div>
-                <div className="grid grid-cols-4 items-center gap-4">
-                  <Label htmlFor="nameEn" className="text-right">
+                <div className="flex flex-col gap-2">
+                  <Label htmlFor="nameEn" className="font-semibold text-sm">
                     {dictionary.common.nameEn}
                   </Label>
-                  <div className="col-span-3 relative">
+                  <div className="relative">
                     <Input 
                       id="nameEn" 
                       value={nameEn}
                       onChange={(e) => setNameEn(e.target.value)}
-                      onBlur={() => handleTranslate('en')}
-                      className={`w-full ${isTranslating ? 'opacity-50' : ''}`}
+                      onBlur={(e) => handleTranslate('en', e.target.value)}
+                      className={`w-full ${isTranslating ? 'pr-10' : ''}`}
                       placeholder="Ex: Dairy"
                       required 
                     />
-                    {isTranslating && !nameEn && (
-                      <div className="absolute right-2 top-2.5">
+                    {isTranslating && (
+                      <div className="absolute right-3 top-2.5">
                         <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
                       </div>
                     )}
                   </div>
                 </div>
               </div>
-              <DialogFooter>
+              <DialogFooter className="mt-4">
                 <DialogClose asChild>
-                  <Button type="button" variant="secondary">{dictionary.common.cancel}</Button>
+                  <Button type="button" variant="ghost">{dictionary.common.cancel}</Button>
                 </DialogClose>
                 <Button type="submit" disabled={isTranslating}>{dictionary.common.saveChanges}</Button>
               </DialogFooter>
