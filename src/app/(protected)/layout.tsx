@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useEffect } from 'react';
@@ -20,7 +19,7 @@ import {
   Sheet,
   SheetContent,
   SheetTrigger,
-} from "@/sheet"; // Assuming ShadCN sheet path
+} from "@/components/ui/sheet";
 import {
   LayoutGrid,
   List,
@@ -37,7 +36,6 @@ import Link from 'next/link';
 import { Logo } from '@/components/icons';
 import { useLanguage } from '@/contexts/language-context';
 import LanguageSwitcher from '@/components/language-switcher';
-import { Badge } from '@/components/ui/badge';
 
 export default function ProtectedLayout({
   children,
@@ -188,7 +186,7 @@ export default function ProtectedLayout({
             <SheetContent id="mobile-nav-sheet" side="left" className="p-0 border-none w-[300px]">
                <NavContent />
             </SheetContent>
-          </Sheet>
+           </Sheet>
           
           <div id="header-content" className="w-full flex-1" />
           
