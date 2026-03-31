@@ -1,12 +1,10 @@
-
 "use client";
 
 import React, { createContext, useMemo, useCallback } from 'react';
 import type { User } from '@/lib/types';
 import { useFirebase } from '@/firebase';
-import { deleteUser, signOut, createUserWithEmailAndPassword } from 'firebase/auth';
+import { deleteUser, signOut, createUserWithEmailAndPassword, signInWithEmailAndPassword } from 'firebase/auth';
 import { doc, setDoc } from 'firebase/firestore';
-import { initiateEmailSignIn } from '@/firebase/non-blocking-firebase';
 import { useDoc } from '@/firebase/firestore/use-doc';
 import { useUser as useFirebaseUser } from '@/firebase/provider';
 
@@ -17,8 +15,9 @@ type SignupData = {
   phoneNumber?: string;
   birthDate?: string;
   email: string;
-  password;
+  password: string;
 }
+
 interface AuthContextType {
   user: User | null;
   login: (email: string, pass: string) => Promise<void>;
@@ -44,7 +43,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const login = useCallback(async (email: string, pass: string): Promise<void> => {
     if (!auth) throw new Error("Auth service not available");
-    await initiateEmailSignIn(auth, email, pass);
+    await signInWithEmailAndPassword(auth, email, pass);
   }, [auth]);
 
   const signup = useCallback(async (data: SignupData): Promise<void> => {
@@ -53,38 +52,39 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
     const { email, password, firstName, lastName, secondLastName, phoneNumber, birthDate } = data;
     
+    let createdUser = null;
     try {
       const userCredential = await createUserWithEmailAndPassword(auth, email, password);
-      const firebaseUser = userCredential.user;
+      createdUser = userCredential.user;
 
-      try {
-        const userDocRef = doc(firestore, "users", firebaseUser.uid);
-        const adminRoleDocRef = doc(firestore, "roles_admin", firebaseUser.uid);
-        
-        const newUser: Omit<User, 'id' | 'password' | 'name' | 'displayName'> = {
-          email,
-          firstName,
-          lastName,
-          secondLastName,
-          phoneNumber,
-          birthDate,
-          role: 'ADMIN', // Mantengo ADMIN para pruebas del desarrollador
-          avatarUrl: `https://picsum.photos/seed/${firebaseUser.uid}/100/100`,
-        };
-        
-        // Creamos el perfil del usuario
-        await setDoc(userDocRef, newUser);
-        
-        // También creamos el registro en roles_admin para cumplir con las reglas de seguridad
-        await setDoc(adminRoleDocRef, { userId: firebaseUser.uid });
-        
-      } catch (firestoreError) {
-        // Si falla la base de datos, eliminamos el usuario de auth para evitar inconsistencias
-        await deleteUser(firebaseUser);
-        throw firestoreError;
-      }
+      const userDocRef = doc(firestore, "users", createdUser.uid);
+      const adminRoleDocRef = doc(firestore, "roles_admin", createdUser.uid);
+      
+      const newUserProfile = {
+        email,
+        firstName,
+        lastName,
+        secondLastName: secondLastName || "",
+        phoneNumber: phoneNumber || "",
+        birthDate: birthDate || "",
+        role: 'ADMIN', // Set as ADMIN for the user currently developing
+        avatarUrl: `https://picsum.photos/seed/${createdUser.uid}/100/100`,
+      };
+      
+      // We perform these writes. The rules now allow the user to create their own admin role.
+      await setDoc(userDocRef, newUserProfile);
+      await setDoc(adminRoleDocRef, { userId: createdUser.uid });
+      
     } catch (error) {
-      console.error("Error durante el registro:", error);
+      console.error("Error during signup process:", error);
+      // Clean up the auth user if the database profile creation failed
+      if (createdUser) {
+        try {
+          await deleteUser(createdUser);
+        } catch (cleanupError) {
+          console.error("Failed to cleanup auth user after failed signup:", cleanupError);
+        }
+      }
       throw error;
     }
   }, [auth, firestore]);
@@ -119,9 +119,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         ...appUser,
         id: firebaseUser.uid,
         uid: firebaseUser.uid,
-        displayName: `${appUser.firstName} ${appUser.lastName}`.trim() || firebaseUser.displayName,
+        displayName: `${appUser.firstName} ${appUser.lastName}`.trim() || firebaseUser.displayName || appUser.email,
     };
-  }, [appUser, firebaseUser, loading])
+  }, [appUser, firebaseUser, loading]);
 
 
   const value = useMemo(() => ({ 

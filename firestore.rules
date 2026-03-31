@@ -12,13 +12,12 @@ service cloud.firestore {
       allow list: if isAdmin();
       allow create: if isOwner(userId) || isAdmin();
       allow update: if isOwner(userId) || isAdmin();
-      allow delete: if isOwner(userId) || isAdmin();
+      allow delete: if isAdmin();
     }
 
     /**
      * @description Controls access to shopping lists owned by a specific user.
      * @path /users/{userId}/shoppingLists/{shoppingListId}
-     * @principle Enforces document ownership.
      */
     match /users/{userId}/shoppingLists/{shoppingListId} {
       allow get: if isOwner(userId) || isAdmin();
@@ -33,7 +32,7 @@ service cloud.firestore {
      * @path /categories/{categoryId}
      */
     match /categories/{categoryId} {
-      allow get, list: if true;
+      allow get, list: if isSignedIn();
       allow create, update, delete: if isAdmin();
     }
 
@@ -42,7 +41,7 @@ service cloud.firestore {
      * @path /brands/{brandId}
      */
     match /brands/{brandId} {
-      allow get, list: if true;
+      allow get, list: if isSignedIn();
       allow create, update, delete: if isAdmin();
     }
 
@@ -51,7 +50,7 @@ service cloud.firestore {
      * @path /products/{productId}
      */
     match /products/{productId} {
-      allow get, list: if true;
+      allow get, list: if isSignedIn();
       allow create, update, delete: if isAdmin();
     }
 
@@ -72,10 +71,10 @@ service cloud.firestore {
      * @path /roles_admin/{userId}
      */
     match /roles_admin/{userId} {
-        allow get: if true;
-        allow create: if false;
-        allow update: if false;
-        allow delete: if false;
+        allow get: if isSignedIn();
+        // Allow users to create their own admin record for bootstrapping
+        allow create: if isOwner(userId);
+        allow update, delete: if isAdmin();
     }
   }
 
@@ -91,7 +90,8 @@ service cloud.firestore {
   function isAdmin() {
     return isSignedIn() && (
       exists(/databases/$(database)/documents/roles_admin/$(request.auth.uid)) ||
-      get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'ADMIN'
+      (exists(/databases/$(database)/documents/users/$(request.auth.uid)) && 
+       get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'ADMIN')
     );
   }
 }
