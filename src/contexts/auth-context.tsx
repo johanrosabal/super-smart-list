@@ -54,12 +54,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const { email, password, firstName, lastName, secondLastName, phoneNumber, birthDate } = data;
     
     try {
-      // Usar la sintaxis modular correcta: createUserWithEmailAndPassword(auth, email, password)
       const userCredential = await createUserWithEmailAndPassword(auth, email, password);
       const firebaseUser = userCredential.user;
 
       try {
         const userDocRef = doc(firestore, "users", firebaseUser.uid);
+        const adminRoleDocRef = doc(firestore, "roles_admin", firebaseUser.uid);
+        
         const newUser: Omit<User, 'id' | 'password' | 'name' | 'displayName'> = {
           email,
           firstName,
@@ -67,12 +68,18 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           secondLastName,
           phoneNumber,
           birthDate,
-          role: 'ADMIN', // Mantengo ADMIN para que puedas entrar a gestionar
+          role: 'ADMIN', // Mantengo ADMIN para pruebas del desarrollador
           avatarUrl: `https://picsum.photos/seed/${firebaseUser.uid}/100/100`,
         };
+        
+        // Creamos el perfil del usuario
         await setDoc(userDocRef, newUser);
+        
+        // También creamos el registro en roles_admin para cumplir con las reglas de seguridad
+        await setDoc(adminRoleDocRef, { userId: firebaseUser.uid });
+        
       } catch (firestoreError) {
-        // Si falla Firestore, limpiamos el usuario de Auth para evitar "usuarios fantasma"
+        // Si falla la base de datos, eliminamos el usuario de auth para evitar inconsistencias
         await deleteUser(firebaseUser);
         throw firestoreError;
       }
