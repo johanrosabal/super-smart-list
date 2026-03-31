@@ -60,13 +60,21 @@ export default function CategoriesAdminPage() {
     }
   }, [currentCategory, isDialogOpen]);
 
-  const handleTranslate = async () => {
-    if (!nameEs || nameEn) return; // Only translate if English is empty and Spanish has value
+  const handleTranslate = async (source: 'en' | 'es') => {
+    const textToTranslate = source === 'es' ? nameEs : nameEn;
+    const targetLang = source === 'es' ? 'en' : 'es';
+    const targetFieldEmpty = targetLang === 'en' ? !nameEn : !nameEs;
+
+    if (!textToTranslate || !targetFieldEmpty) return;
     
     setIsTranslating(true);
     try {
-      const result = await translateText({ text: nameEs });
-      setNameEn(result.translatedText);
+      const result = await translateText({ text: textToTranslate, targetLang });
+      if (targetLang === 'en') {
+        setNameEn(result.translatedText);
+      } else {
+        setNameEs(result.translatedText);
+      }
     } catch (error) {
       console.error("Translation error:", error);
     } finally {
@@ -131,15 +139,22 @@ export default function CategoriesAdminPage() {
                   <Label htmlFor="nameEs" className="text-right">
                     {dictionary.common.nameEs}
                   </Label>
-                  <Input 
-                    id="nameEs" 
-                    value={nameEs}
-                    onChange={(e) => setNameEs(e.target.value)}
-                    onBlur={handleTranslate}
-                    className="col-span-3" 
-                    placeholder="Ej: Lácteos"
-                    required 
-                  />
+                  <div className="col-span-3 relative">
+                    <Input 
+                      id="nameEs" 
+                      value={nameEs}
+                      onChange={(e) => setNameEs(e.target.value)}
+                      onBlur={() => handleTranslate('es')}
+                      className={`w-full ${isTranslating ? 'opacity-50' : ''}`}
+                      placeholder="Ej: Lácteos"
+                      required 
+                    />
+                    {isTranslating && !nameEs && (
+                      <div className="absolute right-2 top-2.5">
+                        <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
+                      </div>
+                    )}
+                  </div>
                 </div>
                 <div className="grid grid-cols-4 items-center gap-4">
                   <Label htmlFor="nameEn" className="text-right">
@@ -150,11 +165,12 @@ export default function CategoriesAdminPage() {
                       id="nameEn" 
                       value={nameEn}
                       onChange={(e) => setNameEn(e.target.value)}
+                      onBlur={() => handleTranslate('en')}
                       className={`w-full ${isTranslating ? 'opacity-50' : ''}`}
                       placeholder="Ex: Dairy"
                       required 
                     />
-                    {isTranslating && (
+                    {isTranslating && !nameEn && (
                       <div className="absolute right-2 top-2.5">
                         <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
                       </div>

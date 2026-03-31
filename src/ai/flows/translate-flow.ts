@@ -1,19 +1,20 @@
 'use server';
 /**
- * @fileOverview Flow de Genkit para traducción automática de español a inglés.
- * Proporciona una alternativa robusta y rápida al scraping web.
+ * @fileOverview Flow de Genkit para traducción bidireccional (español <-> inglés).
+ * Optimizado para nombres de productos y categorías de supermercado.
  */
 
 import { ai } from '@/ai/genkit';
 import { z } from 'genkit';
 
 const TranslateInputSchema = z.object({
-  text: z.string().describe('El texto en español que se desea traducir.'),
+  text: z.string().describe('El texto que se desea traducir.'),
+  targetLang: z.enum(['en', 'es']).optional().default('en').describe('El idioma al que se desea traducir ("en" para inglés, "es" para español).'),
 });
 export type TranslateInput = z.infer<typeof TranslateInputSchema>;
 
 const TranslateOutputSchema = z.object({
-  translatedText: z.string().describe('El texto traducido al inglés.'),
+  translatedText: z.string().describe('El texto traducido.'),
 });
 export type TranslateOutput = z.infer<typeof TranslateOutputSchema>;
 
@@ -34,8 +35,11 @@ const translateFlow = ai.defineFlow(
     outputSchema: TranslateOutputSchema,
   },
   async (input) => {
+    const targetLanguageName = input.targetLang === 'en' ? 'inglés' : 'español';
+    const sourceLanguageName = input.targetLang === 'en' ? 'español' : 'inglés';
+
     const { output } = await ai.generate({
-      prompt: `Actúa como un traductor experto. Traduce el siguiente texto del español al inglés de manera natural y precisa, optimizada para nombres de productos de supermercado: "${input.text}"`,
+      prompt: `Actúa como un traductor experto. Traduce el siguiente texto del ${sourceLanguageName} al ${targetLanguageName} de manera natural y precisa, optimizada para nombres de productos de supermercado: "${input.text}"`,
       output: { schema: TranslateOutputSchema }
     });
     

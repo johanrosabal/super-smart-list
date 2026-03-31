@@ -2,13 +2,14 @@ import { translateText } from '@/ai/flows/translate-flow';
 import { NextResponse } from 'next/server';
 
 /**
- * Endpoint de API para traducir texto de español a inglés.
+ * Endpoint de API para traducir texto (español <-> inglés).
  * POST /api/translate
+ * Body: { "text": "...", "targetLang": "en" | "es" }
  */
 export async function POST(req: Request) {
   try {
     const body = await req.json();
-    const { text } = body;
+    const { text, targetLang = 'en' } = body;
 
     if (!text || typeof text !== 'string') {
       return NextResponse.json(
@@ -17,7 +18,7 @@ export async function POST(req: Request) {
       );
     }
 
-    const result = await translateText({ text });
+    const result = await translateText({ text, targetLang });
     return NextResponse.json(result);
   } catch (error: any) {
     console.error('Error en API de traducción:', error);
