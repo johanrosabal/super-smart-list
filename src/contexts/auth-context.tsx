@@ -1,9 +1,10 @@
+
 "use client";
 
 import React, { createContext, useMemo, useCallback } from 'react';
 import type { User } from '@/lib/types';
 import { useFirebase } from '@/firebase';
-import { deleteUser, signOut } from 'firebase/auth';
+import { deleteUser, signOut, createUserWithEmailAndPassword } from 'firebase/auth';
 import { doc, setDoc } from 'firebase/firestore';
 import { initiateEmailSignIn } from '@/firebase/non-blocking-firebase';
 import { useDoc } from '@/firebase/firestore/use-doc';
@@ -53,11 +54,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const { email, password, firstName, lastName, secondLastName, phoneNumber, birthDate } = data;
     
     try {
-      const userCredential = await auth.createUserWithEmailAndPassword(email, password);
-      const user = userCredential.user;
+      // Usar la sintaxis modular correcta: createUserWithEmailAndPassword(auth, email, password)
+      const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+      const firebaseUser = userCredential.user;
 
       try {
-        const userDocRef = doc(firestore, "users", user.uid);
+        const userDocRef = doc(firestore, "users", firebaseUser.uid);
         const newUser: Omit<User, 'id' | 'password' | 'name' | 'displayName'> = {
           email,
           firstName,
@@ -65,15 +67,17 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           secondLastName,
           phoneNumber,
           birthDate,
-          role: 'ADMIN', // Temporarily ADMIN for initial setup
-          avatarUrl: `https://picsum.photos/seed/${user.uid}/100/100`,
+          role: 'ADMIN', // Mantengo ADMIN para que puedas entrar a gestionar
+          avatarUrl: `https://picsum.photos/seed/${firebaseUser.uid}/100/100`,
         };
         await setDoc(userDocRef, newUser);
       } catch (firestoreError) {
-        await deleteUser(user);
+        // Si falla Firestore, limpiamos el usuario de Auth para evitar "usuarios fantasma"
+        await deleteUser(firebaseUser);
         throw firestoreError;
       }
     } catch (error) {
+      console.error("Error durante el registro:", error);
       throw error;
     }
   }, [auth, firestore]);
