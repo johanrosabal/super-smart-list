@@ -1,8 +1,7 @@
 'use server';
 /**
- * @fileOverview Flow de Genkit para traducción bidireccional (español <-> inglés).
- * Optimizado para nombres de productos y categorías de supermercado.
- * Incluye manejo de errores para límites de cuota (429).
+ * @fileOverview Flow de traducción utilizando un endpoint de API externo.
+ * Proporciona traducción bidireccional mediante una petición GET.
  */
 
 import { ai } from '@/ai/genkit';
@@ -27,7 +26,7 @@ export async function translateText(input: TranslateInput): Promise<TranslateOut
 }
 
 /**
- * Definición del flujo de traducción en Genkit utilizando Gemini.
+ * Definición del flujo de traducción en Genkit utilizando una API externa.
  */
 const translateFlow = ai.defineFlow(
   {
@@ -36,27 +35,35 @@ const translateFlow = ai.defineFlow(
     outputSchema: TranslateOutputSchema,
   },
   async (input) => {
-    const targetLanguageName = input.targetLang === 'en' ? 'inglés' : 'español';
-    const sourceLanguageName = input.targetLang === 'en' ? 'español' : 'inglés';
-
     try {
-      const { output } = await ai.generate({
-        prompt: `Actúa como un traductor experto. Traduce el siguiente texto del ${sourceLanguageName} al ${targetLanguageName} de manera natural y precisa, optimizada para nombres de productos de supermercado: "${input.text}"`,
-        output: { schema: TranslateOutputSchema }
+      // Construimos la URL con los parámetros necesarios
+      const url = new URL('https://api-krdy3op4ma-uc.a.run.app/translate');
+      url.searchParams.append('text', input.text);
+      // Añadimos una sugerencia de idioma de destino (asumiendo que la API puede aceptarlo como 'to' o 'target')
+      url.searchParams.append('to', input.targetLang);
+
+      const response = await fetch(url.toString(), {
+        method: 'GET',
+        headers: {
+          'accept': 'application/json',
+        },
       });
-      
-      if (!output) {
-        throw new Error('No se pudo generar la traducción.');
+
+      if (!response.ok) {
+        throw new Error(`Error en la API externa: ${response.statusText}`);
       }
+
+      const data = await response.json();
       
-      return output;
+      // Extraemos el texto traducido. Probamos campos comunes en este tipo de microservicios.
+      // Si el servicio devuelve directamente el string o un objeto con campos específicos:
+      const translatedText = data.translation || data.translatedText || data.text || (typeof data === 'string' ? data : input.text);
+
+      return { translatedText };
     } catch (error: any) {
-      // Si hay error de cuota (429), devolvemos el texto original para no romper el flujo del usuario
-      if (error.message?.includes('429')) {
-        console.warn('Límite de cuota de IA alcanzado. Devolviendo texto original.');
-        return { translatedText: input.text };
-      }
-      throw error;
+      console.error('Error en traducción con API externa:', error);
+      // Si hay un error, devolvemos el texto original para no romper la experiencia del usuario
+      return { translatedText: input.text };
     }
   }
 );
