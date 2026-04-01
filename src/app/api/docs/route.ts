@@ -16,7 +16,7 @@ export async function GET() {
       '/api/translate': {
         post: {
           summary: 'Traduce texto de español a inglés',
-          description: 'Utiliza Genkit y Gemini para realizar traducciones de alta calidad de forma nativa.',
+          description: 'Servicio de traducción bidireccional conectado a un endpoint externo de alto rendimiento.',
           requestBody: {
             required: true,
             content: {
@@ -26,8 +26,13 @@ export async function GET() {
                   properties: {
                     text: {
                       type: 'string',
-                      description: 'Texto en español a traducir',
+                      description: 'Texto a traducir',
                     },
+                    targetLang: {
+                      type: 'string',
+                      enum: ['en', 'es'],
+                      description: 'Idioma de destino (en o es)',
+                    }
                   },
                   required: ['text'],
                 },
@@ -44,7 +49,7 @@ export async function GET() {
                     properties: {
                       translatedText: {
                         type: 'string',
-                        description: 'Texto traducido al inglés',
+                        description: 'Texto traducido',
                       },
                     },
                   },
